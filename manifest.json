@@ -1,6 +1,6 @@
 {
-  "name": "Beast",
-  "short_name": "Beast",
+  "name": "Block the Beast",
+  "short_name": "Block the Beast",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

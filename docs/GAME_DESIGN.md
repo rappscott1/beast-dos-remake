@@ -1,6 +1,6 @@
-# Beast: Game Design (draft 2)
+# Block the Beast: Game Design (draft 3)
 
-Working title. **[You]** marks what you specified. **[1984]** marks a rule from the original. Everything else is a suggestion that is open to change, and all numbers are starting points for tuning. Nothing has been built or tested yet.
+**[You]** marks what you specified. **[1984]** marks a rule from the original. Everything else is a suggestion that is open to change, and all numbers are starting points for tuning. World 1 is built (section 13 says what exists). Numbers in the parts that are built are the ones the game really uses.
 
 ![Concept drawing](concept.jpg)
 
@@ -64,6 +64,7 @@ The world is a grid of squares. Each square has a height from 0 to 3, and everyt
 - **Beside a cliff:** a block is one level high, so it becomes a step. You build your own way up.
 - **On top of each other:** a block with another one on top is too heavy for one player. Two friends pushing together can move it (not built yet).
 - **Into a beast with free space behind it:** the beast is pushed along. Over an edge, it falls and is dizzy for 2 seconds.
+- **Into two beasts in a line, with something behind them:** both are squashed.
 - **Into a friend:** the friend hops on top. You can never squash each other.
 
 ### The view
@@ -120,7 +121,7 @@ Everybody pushes and pulls the same way. Each hero has one **button skill** with
 | **Mason** | **New Block:** puts a loose block in front of you | Pulls two blocks at once | Beat world 2 |
 | **Firework Maker** | **Rocket:** pushes a row from far away, as hard as you do | Explosive blocks don't hurt you | Beat world 3 |
 
-One of each hero per group, as in *Survival as a Monster*. Three heroes are open at the start, which is too few for a big group. So in a group of 4 or 5, the Climber and the Bell Ringer can be played from the beginning. Any hero that one of you has opened can be used by the whole group.
+*Built: Scout (ready again after 6 s), Smith (12 s) and Carpenter (14 s).* Friends may choose the same hero for now, because three heroes are too few for a big group. When there are at least five, it becomes one of each per group.
 
 **Good together:** the Bell Ringer calls a crowd under a bridge and the Mason drops a block on it. The Smith makes an anvil for the Scout. The Carpenter lays a ramp and everybody sends blocks down it.
 
@@ -157,6 +158,8 @@ Two thirds of the beasts on a board are common ones. Special beasts each change 
 
 A boss needs 3 to 5 good squashes instead of one.
 
+**Capital H as built:** it has 4 lives (5 to 8 in a group), and only a dizzy Capital H can be hurt. It charges in straight lines, smashes loose blocks and runs over its own friends. A solid block, a cliff or the edge of the board stops it and makes it dizzy for 4 seconds. Then any block pushed into it takes 1 life for each point of power, so Weight, solid blocks and drops shorten the fight. After every good squash it calls 2 more beasts and is enraged again. It never leaves the ground.
+
 ## 7. The worlds
 
 | World | New in the land | Feels like |
@@ -166,6 +169,8 @@ A boss needs 3 to 5 good squashes instead of one.
 | 3. **The River** | Bridges, gaps to fill, lifts | Two boards on top of each other |
 | 4. **The Nest** | Cracked floors, eggs everywhere | A race against the clock |
 | 5. **The Print Shop** | Explosive blocks, everything mixed | The machine where the H's come from |
+
+**World 1 as built:** 1-1 The Old Field (starts flat, then rises), 1-2 The Hills (Big H), 1-3 The Nest (eggs and hatchlings), 1-4 The Bridge, 1-5 Capital H.
 
 Each level has a hand-made layout of cliffs, ramps and bridges. Loose blocks and beasts are placed anew each time, so you learn the land but can't learn a level by heart. After placing them, the game checks that every beast can be reached.
 
@@ -204,10 +209,14 @@ Each level of an upgrade costs 1×, 2×, 4×, 7×, then 12× the base price, as 
 | **Long Shove** | 12 | 3 | A pushed block slides one square further when you double-tap |
 | **Aftershock** | 15 | 5 | Beasts beside a squash are dizzy for 0.4 s longer |
 | **Warm Eggs** | 15 | 5 | Eggs take 3 s longer to hatch |
-| **Thick Skin** | 15 | 3 | 0.5 s longer safe after a hit |
+| **Thick Skin** | 15 | 3 | A hit makes nearby beasts dizzy, for longer each time |
 | **Greed** | 15 | 5 | +6% coins |
 | **Second Wind** | 30 | 3 | Get up again by yourself, once per level and upgrade |
 | **Hero mastery**, one each | 30 | 3 | A better button skill |
+
+*Built: Weight, Hearts and Quick Feet.* The store is open from the start.
+
+**Thick Skin** used to make you safe for longer, but 3 seconds are now free for everybody. So it became: a hit makes nearby beasts dizzy.
 
 **Weight is the big one.** It costs 60 and then 120 coins, and each step changes how you play whole worlds. The others make you a bit better each time.
 
@@ -251,7 +260,7 @@ Rooms work as in the other two games: **Start a group** gives a 2-digit code, fr
 
 - Your squash uses your own Weight, and everybody gets full coins for every beast.
 - **What you bought never makes the level harder** for your friends. Only the number of players counts.
-- **Juniors get help:** somebody with far fewer upgrades than the strongest friend gets 2 more hearts, and pushes at the group's middle Weight, rounded down. So a new player can really take part.
+- **Juniors get help** (not built yet)**:** somebody with far fewer upgrades than the strongest friend gets 2 more hearts, and pushes at the group's middle Weight, rounded down. So a new player can really take part.
 - A win counts for everybody there. A level opens for you as soon as you have won the one before it.
 
 ### Falling and getting up
@@ -305,10 +314,10 @@ The tests play five devices over a pretend line that is slow and loses messages,
 1. **One board:** push, pull, Beast, Big H, squash. *Built, together with step 2.* Is it fun already?
 2. **Height:** cliffs, ramps, drops, bridges, and the view from the concept drawing. *Built: `index.html`.*
 3. **Five players on one board,** with pushes in order. *Built.* The bigger boards for groups and the following screen come later.
-4. **World 1:** 5 levels, 3 heroes, rage, eggs and Capital H.
-5. **Coins, the store and the bot.** Tune world 1 until the upgrade feel is right.
-6. **Worlds 2 to 5,** one at a time, with their beasts, heroes and boss.
-7. **Music, touch controls and publishing.**
+4. **World 1:** 5 levels, 3 heroes, rage, eggs and Capital H. *Built.*
+5. **Coins, the store and the bot.** *Built, with three upgrades.* World 1 still needs tuning by real players. The bot won 9, 3, 5, 1 and 3 rounds in levels 1 to 5 without upgrades (of 16, in level 5 of 9), and 15, 12, 11, 11 and 8 with 1 more Weight, 3 more Hearts and 3 Quick Feet.
+6. **Worlds 2 to 5,** one at a time, with their beasts, heroes and boss. The following screen and the first big level come with world 2, dark levels with world 4.
+7. **Music.** Touch controls and publishing are *built*: the game is at https://rappscott1.github.io/beast-dos-remake/.
 
 After step 5 there is a complete small game to play with friends. That is the moment to decide what to change.
 
@@ -316,8 +325,6 @@ After step 5 there is a complete small game to play with friends. That is the mo
 
 **Decided [You]:** remake with height, studio look, more heroes and beasts, mostly H shapes, up to 5 players, hard levels that upgrades make easier, a first level of 24 × 15 squares, and later levels that are larger than the screen or dark. The fixed, hand-drawn view and separate levels were proposed, and the first build uses the fixed view.
 
-**Still open:**
-
-1. **The name:** before publishing, it should get a name of its own, because *Beast* belongs to the 1984 game. Ideas: *Beasts of H*, *Block the Beast*, *H is for Horror*.
+**The name** is *Block the Beast*, because *Beast* belongs to the 1984 game.
 
 **Maybe later:** two players on one keyboard, endless mode, a level editor.

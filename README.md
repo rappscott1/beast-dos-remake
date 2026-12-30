@@ -1,6 +1,6 @@
-# Beast
+# Block the Beast
 
-A remake of the 1984 DOS game Beast, with height. You have no weapon. You have blocks: push them into the H-shaped beasts and squash them against something. Now with ramps, bridges, ledges, and up to 5 players together.
+A remake of the 1984 DOS game Beast, with height. You have no weapon. You have blocks: push them into the H-shaped beasts and squash them against something. Now with ramps, bridges, ledges, and up to 5 players together. World 1 has 5 levels, 3 heroes and a boss.
 
 ## Play
 
@@ -10,12 +10,17 @@ A remake of the 1984 DOS game Beast, with height. You have no weapon. You have b
 | --- | --- |
 | WASD or arrows | Walk and push |
 | Hold Space | Pull the block behind you |
+| E | Your hero's skill |
 | P | Pause (a menu when you play with friends) |
 | R | Start the round again (alone) |
 | M | Sound |
 
 - **Beast (red):** squash it against anything.
 - **Big H (purple):** squash it against a solid yellow block, or drop a block on it. Two friends pushing in a line can use any block.
+- **Egg:** squash it, or it hatches. **Hatchling (orange):** pushes blocks at you.
+- **Capital H (the boss):** make it charge into a solid block, then push any block into it while it's dizzy. It has 4 lives.
+- **Heroes:** the Scout dashes past beasts, the Smith makes a block solid for 10 seconds, the Carpenter builds a ramp or a bridge.
+- **Coins** buy more Weight, Hearts and speed. You keep them when you lose. Two beasts with one push pay double.
 - **After a hit** you can walk through beasts for 3 seconds.
 - **With friends:** one of you starts a group, the others type the 2-digit code. A friend who stands beside your grave for 3 seconds brings you back.
 
@@ -24,7 +29,7 @@ A remake of the 1984 DOS game Beast, with height. You have no weapon. You have b
 Everything is in `index.html`: first the rules, then the game on screen. The design is in `docs/GAME_DESIGN.md`.
 
 - `node tools/test-rules.js` checks the rules, also for groups with a bad connection.
-- `node tools/balance-bot.js` plays the game by itself to check how hard it is.
+- `node tools/balance-bot.js` plays the game by itself to check how hard it is: level, games, first seed, then what it bought (`3 8 1 kind=smith weight=1 hearts=3`).
 - `tools/many-players.html` shows several players on one computer.
 
 ## Put a change live
