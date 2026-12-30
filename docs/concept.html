@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beast remake: concept drawing</title>
+<style>
+  html, body { margin: 0; background: #efe6d2; }
+  canvas { display: block; margin: 0 auto; width: min(100vw, 1200px); }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Concept drawing: heroes push blocks at H-shaped beasts on a field with cliffs, ramps and a bridge. Below it, the line-up of heroes and beasts."></canvas>
+<script>
+"use strict";
+/* A drawing, not the game. pencil, ring and write work like the ones in survival-as-a-monster. */
+const VW = 1200, VH = 1130, canvas = document.getElementById("c"), g = canvas.getContext("2d"), scale = 2;
+canvas.width = VW * scale; canvas.height = VH * scale; g.scale(scale, scale);
+const INK = "#3b3836", SOFT = "#8f887e", PAPER = "#fffaf0", RED = "#c2382e", GOLD = "#f6c945";
+const FONT = '"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive';
+const rnd = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) - 0.5; };
+function pencil(pts, o = {}) {
+  const { w = 2.4, seed = 1, amp = 1.4, col = INK, fill, close } = o, q = close ? [...pts, pts[0]] : pts, out = []; let k = seed * 13.7;
+  for (let i = 0; i < q.length - 1; i++) { const [ax, ay] = q[i], [bx, by] = q[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 34)); for (let j = 0; j < n; j++) out.push([ax + (bx - ax) * j / n + rnd(k++) * amp, ay + (by - ay) * j / n + rnd(k++) * amp]); }
+  const e = q[q.length - 1]; out.push(close ? out[0] : [e[0] + rnd(k++) * amp, e[1] + rnd(k++) * amp]);
+  g.beginPath(); out.forEach((a, i) => i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]));
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (w) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.stroke(); }
+}
+function ring(x, y, r, o = {}) { const pts = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r * (o.flat || 1)]); } pencil(pts, { amp: Math.min(5, r * 0.12), ...o, close: true }); }
+function write(t, x, y, size, o = {}) { g.font = `${o.bold ? "bold " : ""}${size}px ${FONT}`; g.textAlign = o.align || "center"; g.fillStyle = o.col || INK; g.fillText(t, x, y); }
+const dot = (x, y, w = 3, h = 4.5) => { g.fillStyle = INK; g.fillRect(x - w / 2, y - h / 2, w, h); };
+const at = (x, y, s, draw) => { g.save(); g.translate(x, y); g.scale(s, s); draw(); g.restore(); };
+const shade = (w = 17) => { g.fillStyle = "rgba(59,56,54,.18)"; g.beginPath(); g.ellipse(0, 1, w, w * 0.34, 0, 0, 6.3); g.fill(); };
+
+/* ---- BEASTS: every one is an H. The posts are horns and legs, the bar is the face. 0, 0 is between the feet ---- */
+function H(o) { // w, h: size. t: thickness of a post
+  const { w = 34, h = 40, t = 10, fill = "#d9584b", seed = 1, angry, lw = 2.8 } = o, a = w / 2, b = a - t, u = -h * 0.68, d = -h * 0.3;
+  shade(a + 3);
+  pencil([[-a, 0], [-a, -h], [-b, -h], [-b, u], [b, u], [b, -h], [a, -h], [a, 0], [b, 0], [b, d], [-b, d], [-b, 0]], { close: true, fill, seed, w: lw, amp: 1.2 });
+  const y = (u + d) / 2 - 1, e = w * 0.13;
+  for (const m of [-1, 1]) { g.fillStyle = PAPER; g.beginPath(); g.arc(m * e, y, w * 0.095 + 1, 0, 6.3); g.fill(); dot(m * e, y, 2.6, 3.6); if (angry) pencil([[m * (e + 5), y - 8], [m * 1.5, y - 3.5]], { w: 2.6, amp: 0 }); }
+}
+const BEASTS = [
+  ["Beast", () => H({ seed: 3 })],
+  ["Big H", () => H({ w: 50, h: 54, t: 15, fill: "#7a5fb0", seed: 5, lw: 3.4 })],
+  ["Big H, enraged", () => { H({ w: 54, h: 58, t: 16, fill: RED, seed: 6, lw: 3.6, angry: true }); for (const m of [-1, 1]) for (const k of [0, 1]) pencil([[m * (19 + k * 9), -65], [m * (22 + k * 11), -76 + k * 3]], { w: 2.6, col: "#ec8a4c", seed: 8 + k }); }],
+  ["Egg", () => { shade(13); pencil([[-12, -8], [-9, -22], [0, -30], [9, -22], [12, -8], [6, 0], [-6, 0]], { close: true, fill: PAPER, seed: 9, w: 2.8 }); pencil([[-10, -14], [-4, -18], [0, -12], [5, -18], [10, -13]], { w: 2, seed: 10 }); }],
+  ["Hatchling", () => { for (const y of [-31, -11]) pencil([[-25, y], [25, y]], { w: 9, seed: 12 }); for (const y of [-31, -11]) pencil([[-25, y], [25, y]], { w: 4.4, col: "#f0a03c", seed: 12 }); H({ w: 36, h: 42, fill: "#f0a03c", seed: 13, angry: true }); }],
+  ["Hopper", () => { for (const m of [-1, 1]) pencil([[m * 11, 0], [m * 17, -4], [m * 9, -8], [m * 17, -12], [m * 11, -16]], { w: 2.8, seed: 15 }); g.save(); g.translate(0, -15); H({ w: 32, h: 34, fill: "#7fae5a", seed: 16 }); g.restore(); }],
+  ["Digger", () => { H({ w: 36, h: 34, fill: "#a5754b", seed: 18 }); for (const m of [-1, 1]) pencil([[m * 18, -9], [m * 30, -13], [m * 26, 1], [m * 18, -2]], { close: true, fill: "#b9c3cc", seed: 19 + m, w: 2.4 }); for (const x of [-24, 0, 23]) ring(x, 2, 5, { fill: "#8a6a45", seed: 21 + x, w: 2 }); }],
+  ["Twins", () => { pencil([[-20, -18], [-8, -13], [8, -13], [20, -18]], { w: 3, col: SOFT, seed: 24 }); for (const m of [-1, 1]) { g.save(); g.translate(m * 23, 0); H({ w: 27, h: 34, t: 8, fill: "#4fa3b5", seed: 25 + m }); g.restore(); } }],
+  ["Mimic", () => { cube(-26, -34, 52, 14, 34, "#8fbf6a", "#6f9c4f", 28); at(0, 0, 0.72, () => { g.fillStyle = INK; for (const m of [-1, 1]) { g.fillRect(m * 9 - 3, -34, 6, 9); } pencil([[-12, -15], [-6, -11], [0, -15], [6, -11], [12, -15]], { w: 3, seed: 29 }); }); }]
+];
+
+/* ---- HEROES: everybody wears the diamond of the first game. 0, 0 is between the feet ---- */
+function hero(col, seed, extra, skin = "#f3d9bd") {
+  shade(13);
+  pencil([[-3, -12], [-7, 0]], { w: 3, seed }); pencil([[3, -12], [7, 0]], { w: 3, seed: seed + 1 });
+  pencil([[-9, -22], [-16, -14]], { w: 3, seed: seed + 2 }); pencil([[9, -22], [17, -17]], { w: 3, seed: seed + 3 });
+  pencil([[0, -31], [13, -19], [0, -7], [-13, -19]], { close: true, fill: col, seed: seed + 4, w: 2.6, amp: 0.8 });
+  ring(0, -38, 10, { fill: skin, seed: seed + 5, w: 2.6 }); dot(0, -38, 2.6, 4); dot(6, -38, 2.6, 4); if (extra) extra();
+}
+const HEROES = [
+  ["Scout", () => hero("#4aa8e0", 40, () => { pencil([[-10, -42], [0, -46], [10, -43]], { w: 4.6, col: RED, seed: 41 }); pencil([[-10, -42], [-19, -38], [-21, -44]], { w: 3.6, col: RED, seed: 42 }); })],
+  ["Smith", () => hero("#8d969d", 50, () => { pencil([[17, -8], [17, -34]], { w: 3.4, seed: 51 }); pencil([[9, -40], [26, -40], [26, -31], [9, -31]], { close: true, fill: "#b9c3cc", seed: 52, w: 2.6 }); pencil([[-9, -34], [-6, -25], [2, -23], [8, -28], [9, -34]], { close: true, fill: "#8a4a2b", seed: 53, w: 2 }); })],
+  ["Carpenter", () => hero("#e0a51f", 60, () => { pencil([[-12, -43], [-7, -51], [7, -51], [10, -44], [18, -43]], { close: true, fill: GOLD, seed: 61, w: 2.6 }); pencil([[-24, -16], [22, -26], [24, -20], [-22, -10]], { close: true, fill: "#c98d5b", seed: 62, w: 2.4 }); })],
+  ["Climber", () => hero("#7fae5a", 70, () => { pencil([[-11, -42], [0, -56], [10, -43]], { close: true, fill: "#4f8a35", seed: 71, w: 2.6 }); ring(17, -15, 7, { seed: 72, w: 3.2, col: "#a57b50" }); ring(17, -15, 4, { seed: 73, w: 2 }); })],
+  ["Bell Ringer", () => hero("#c56fa8", 80, () => { ring(-4, -47, 5, { fill: "#6b4a2b", seed: 81, w: 2.4 }); pencil([[12, -16], [15, -28], [21, -28], [24, -16]], { close: true, fill: GOLD, seed: 82, w: 2.6 }); dot(18, -13, 4, 4); })],
+  ["Mason", () => hero("#c8564b", 90, () => { pencil([[-10, -42], [-9, -48], [10, -48], [10, -42]], { close: true, fill: "#e8e2d4", seed: 91, w: 2.6 }); pencil([[10, -24], [27, -24], [27, -13], [10, -13]], { close: true, fill: "#8fbf6a", seed: 92, w: 2.4 }); })],
+  ["Firework Maker", () => hero("#6a57a5", 100, () => { pencil([[-9, -43], [-13, -51], [-4, -48], [1, -56], [5, -48], [13, -50], [9, -43]], { close: true, fill: "#ec8a4c", seed: 101, w: 2.4 }); pencil([[14, -14], [14, -32], [18, -38], [22, -32], [22, -14]], { close: true, fill: RED, seed: 102, w: 2.4 }); pencil([[18, -14], [18, -5]], { w: 2.2, seed: 103 }); })]
+];
+
+/* ---- THE LAND: a grid of squares. Seen from the front and above, so W is always straight up ---- */
+const T = 68, D = 46, Z = 42, OX = 56, OY = 150, COLS = 16, ROWS = 10;
+const X = x => OX + x * T, Y = (y, z) => OY + y * D - z * Z;
+const LAND = ["2222221001111111", "2222221001111111", "2222111001111111", "1111111001111111", "1111111001111000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"];
+const TOP = ["#dfe3b4", "#cbd894", "#b5ca78"], FRONT = ["#c9a77c", "#c39a6c", "#b58a5c"];
+const h = (x, y) => y >= ROWS ? -0.6 : +LAND[y][x];
+function cube(x, y, w, d, tall, top, front, seed) { // x, y = back left corner of the top
+  pencil([[x, y + d], [x + w, y + d], [x + w, y + d + tall], [x, y + d + tall]], { close: true, fill: front, seed, w: 2.6, amp: 1.2 });
+  pencil([[x, y], [x + w, y], [x + w, y + d], [x, y + d]], { close: true, fill: top, seed: seed + 1, w: 2.6, amp: 1.2 });
+}
+const loose = (x, y, z) => cube(X(x) + 3, Y(y, z + 0.9) + 2, T - 6, D - 5, Z * 0.9, "#8fbf6a", "#6f9c4f", x * 7 + y * 31 + z);
+const solid = (x, y, z) => { const a = X(x) + 2, b = Y(y, z + 1) + 1; cube(a, b, T - 4, D - 3, Z, "#f3cf62", "#d6a83a", x * 5 + y * 37); for (const [q, r] of [[8, 9], [T - 12, 9], [8, Z - 9], [T - 12, Z - 9]]) { g.fillStyle = INK; g.beginPath(); g.arc(a + q, b + D - 3 + r, 2.2, 0, 6.3); g.fill(); } };
+const stand = (x, y, z, draw, s = 1) => at(X(x + 0.5), Y(y + 0.72, z), s, draw);
+const B = n => BEASTS.find(b => b[0] === n)[1], P = n => HEROES.find(b => b[0] === n)[1];
+const things = [ // [x, y, draw]
+  [1, 0, () => solid(1, 0, 2)], [3, 0, () => stand(3, 0, 2, B("Hopper"))], [5, 0, () => loose(5, 0, 2)], [2, 1, () => loose(2, 1, 2)], [1, 1, () => stand(1, 1, 2, P("Climber"))],
+  [10, 0, () => loose(10, 0, 1)], [13, 0, () => solid(13, 0, 1)], [14, 0, () => stand(14, 0, 1, B("Egg"))], [15, 0, () => stand(15, 0, 1, B("Egg"))], [11, 1, () => loose(11, 1, 1)],
+  [12, 2, () => stand(12, 2, 1, B("Hatchling"))], [10, 3, () => stand(10, 3, 1, B("Beast"))], [13, 3, () => loose(13, 3, 1)],
+  [0, 3, () => loose(0, 3, 1)], [2, 3, () => stand(2, 3, 1, B("Beast"))], [6, 4, () => loose(6, 4, 1)], [5, 4, () => stand(5, 4, 1, P("Carpenter"))],
+  [7, 4, () => stand(7, 4, 0, B("Beast"))],
+  [1, 7, () => stand(1, 7, 0, P("Scout"))], [2, 7, () => loose(2, 7, 0)], [3, 7, () => loose(3, 7, 0)], [4, 7, () => stand(4, 7, 0, B("Beast"))], [5, 7, () => solid(5, 7, 0)],
+  [0, 8, () => solid(0, 8, 0)], [6, 8, () => stand(6, 8, 0, B("Digger"))], [8, 7, () => loose(8, 7, 0)], [8, 8, () => loose(8, 8, 0)],
+  [10, 7, () => solid(10, 7, 0)], [11, 7, () => stand(11, 7, 0, B("Big H, enraged"), 0.95)], [12, 7, () => loose(12, 7, 0)], [13, 7, () => stand(13, 7, 0, P("Smith"))], [14, 8, () => stand(14, 8, 0, P("Bell Ringer"))],
+  [11, 9, () => loose(11, 9, 0)], [15, 6, () => loose(15, 6, 0)], [9, 5, () => loose(9, 5, 0)], [3, 9, () => loose(3, 9, 0)], [15, 9, () => solid(15, 9, 0)]
+];
+function land() {
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const z = h(x, y), dry = (x === 7 || x === 8) && y < 5, low = h(x, y + 1);
+      g.fillStyle = dry ? "#e3cfa4" : (x + y) % 2 ? TOP[z] : ["#d8ddaa", "#c4d28b", "#aec370"][z]; g.fillRect(X(x) - 0.5, Y(y, z) - 0.5, T + 1, D + 1);
+      if (low < z) { g.fillStyle = FRONT[z]; g.fillRect(X(x) - 0.5, Y(y + 1, z), T + 1, (z - low) * Z); for (let k = 0; k < 2; k++) { const q = X(x) + 14 + k * 32 + rnd(x * 9 + k + y) * 12, r = Y(y + 1, z) + 12 + (rnd(x + k * 5) + 0.5) * 12; pencil([[q, r], [q + 12, r + 1]], { w: 1.8, col: "#8a6a45", seed: x + k }); } }
+      if (z === 0 && !dry && rnd(x * 37 + y * 91) > 0.22) { const q = X(x) + 34, r = Y(y, z) + 28; for (const m of [-1, 0, 1]) pencil([[q + m * 5, r], [q + m * 8, r - 9]], { w: 1.8, col: "#8fa860", seed: m + x }); }
+    }
+    for (let x = 0; x < COLS; x++) { // ink where the height changes
+      const z = h(x, y); if (h(x, y + 1) < z) { pencil([[X(x), Y(y + 1, z)], [X(x + 1), Y(y + 1, z)]], { w: 2.8, seed: x + y * 17, amp: 0.9 }); pencil([[X(x), Y(y + 1, h(x, y + 1))], [X(x + 1), Y(y + 1, h(x, y + 1))]], { w: 2.4, seed: x + y * 19, amp: 0.9 }); }
+      if (y && h(x, y - 1) !== z) pencil([[X(x), Y(y, z)], [X(x + 1), Y(y, z)]], { w: 2.4, seed: x + y * 23, amp: 0.9 });
+      if (x && h(x - 1, y) !== z) { const top = Math.max(z, h(x - 1, y)), low = Math.min(z, h(x - 1, y)); pencil([[X(x), Y(y, top)], [X(x), Y(y + 1, top)], [X(x), Y(y + 1, low)]], { w: 2.6, seed: x + y * 29, amp: 0.9 }); }
+    }
+    if (y === 2) { const a = X(4), b = X(5); pencil([[a, Y(3, 2)], [b, Y(3, 1)], [a, Y(3, 1)]], { close: true, fill: FRONT[2], seed: 200 }); pencil([[a, Y(2, 2)], [b, Y(2, 1)], [b, Y(3, 1)], [a, Y(3, 2)]], { close: true, fill: "#e2c48f", seed: 201 }); for (const k of [0.25, 0.5, 0.75]) pencil([[a + T * k, Y(2, 2 - k)], [a + T * k, Y(3, 2 - k)]], { w: 1.8, col: "#8a6a45", seed: 202 + k }); }
+    if (y === 5) for (const x of [3, 11]) { const a = X(x), b = X(x + 1); pencil([[a, Y(6, 0)], [b, Y(6, 0)], [b, Y(5, 1)], [a, Y(5, 1)]], { close: true, fill: "#e2c48f", seed: 210 + x }); for (const k of [0.25, 0.5, 0.75]) pencil([[a, Y(6 - k, k)], [b, Y(6 - k, k)]], { w: 1.8, col: "#8a6a45", seed: 212 + k * 4 }); }
+    for (const [x, q, draw] of things) if (q === y) draw();
+    if (y === 3) { // the bridge, one level up. You can walk over it and under it
+      const a = X(7) - 8, b = X(9) + 8; pencil([[a, Y(4, 1)], [b, Y(4, 1)], [b, Y(4, 1) + 9], [a, Y(4, 1) + 9]], { close: true, fill: "#8d6a45", seed: 220 });
+      pencil([[a, Y(3, 1)], [b, Y(3, 1)], [b, Y(4, 1)], [a, Y(4, 1)]], { close: true, fill: "#c98d5b", seed: 221 }); for (let k = 1; k < 8; k++) pencil([[a + (b - a) * k / 8, Y(3, 1)], [a + (b - a) * k / 8, Y(4, 1)]], { w: 1.8, seed: 222 + k });
+      loose(8, 3, 1); stand(7, 3, 1, P("Mason"));
+    }
+  }
+  const e = [X(0), Y(0, 2), X(16), Y(10, 0)]; pencil([[e[0], e[1]], [e[0], e[3]], [e[2], e[3]], [e[2], Y(0, 1)]], { w: 3.2, seed: 240 });
+}
+function arrow(x0, y0, x1, y1, seed) { const a = Math.atan2(y1 - y0, x1 - x0); for (const [w, col] of [[8, PAPER], [3.4, RED]]) { pencil([[x0, y0], [x1, y1]], { w, col, seed }); pencil([[x1 - Math.cos(a - 0.6) * 12, y1 - Math.sin(a - 0.6) * 12], [x1, y1], [x1 - Math.cos(a + 0.6) * 12, y1 - Math.sin(a + 0.6) * 12]], { w, col, seed }); } }
+function tag(n, x, y) { ring(x, y, 13, { fill: PAPER, seed: 300 + n, w: 2.4 }); write(n, x, y + 6, 16, { bold: true }); }
+
+function draw() {
+  g.fillStyle = "#efe6d2"; g.fillRect(0, 0, VW, VH);
+  write("BEAST", VW / 2, 44, 40, { bold: true });
+  land();
+  arrow(X(2) + 14, Y(7, 1) + 20, X(3) + 50, Y(7, 1) + 20, 1); arrow(X(13) - 4, Y(7, 1) + 20, X(12) + 12, Y(7, 1) + 20, 2); arrow(X(7) + 46, Y(3, 2) + 24, X(8) + 26, Y(3, 2) + 24, 3);
+  tag(1, X(4) + 34, Y(7, 1) - 14); tag(2, X(11) + 34, Y(7, 1) - 46); tag(3, X(8) + 34, Y(3, 2) - 14); tag(4, X(7) + 6, Y(5, 0) - 6); tag(5, X(3) + 34, Y(5, 0) + 6);
+  const y = 652; [["1", "Classic squash"], ["2", "Big H needs a solid block"], ["3", "Drop one off the bridge"], ["4", "Beasts walk underneath"], ["5", "Ramps join the levels"]].forEach(([n, t], i) => { const x = 62 + i * 228; tag(+n, x, y); write(t, x + 20, y + 5, 13.5, { align: "left" }); });
+  write("THE HEROES", 60, 715, 21, { bold: true, align: "left" }); HEROES.forEach(([n, d], i) => { const x = 125 + i * 158; at(x, 822, 1.55, d); write(n, x, 852, 15); });
+  write("THE BEASTS", 60, 910, 21, { bold: true, align: "left" }); BEASTS.forEach(([n, d], i) => { const x = 98 + i * 125; at(x, 1030, 1.3, d); write(n, x, 1064, 14); });
+}
+draw(); if (document.fonts) document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
