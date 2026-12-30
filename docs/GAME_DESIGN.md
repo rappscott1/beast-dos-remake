@@ -170,7 +170,7 @@ A boss needs 3 to 5 good squashes instead of one.
 | 4. **The Nest** | Cracked floors, eggs everywhere | A race against the clock |
 | 5. **The Print Shop** | Explosive blocks, everything mixed | The machine where the H's come from |
 
-**World 1 as built:** 1-1 The Old Field (starts flat, then rises), 1-2 The Hills (Big H), 1-3 The Nest (eggs and hatchlings), 1-4 The Bridge, 1-5 Capital H.
+**World 1 as built:** 1-1 The Old Field (3 beasts, starts flat, then rises), 1-2 The Hills (Big H), 1-3 The Nest (eggs and hatchlings), 1-4 The Bridge, 1-5 Capital H.
 
 Each level has a hand-made layout of cliffs, ramps and bridges. Loose blocks and beasts are placed anew each time, so you learn the land but can't learn a level by heart. After placing them, the game checks that every beast can be reached.
 
@@ -250,7 +250,7 @@ Rooms work as in the other two games: **Start a group** gives a 2-digit code, fr
 | 4 | 265% | 36 × 22 | 20 |
 | 5 | 310% | 40 × 24 | 24 |
 
-- **Built so far:** the number of beasts grows as in the table, on the same 24 × 15 board, and all beasts are there from the start. With 5 players that is 19 beasts in round 1. The bigger boards come together with the following screen.
+- **Built so far:** the number of beasts grows as in the table, on the same 24 × 15 board, and all beasts are there from the start. Level 1-1 is the exception **[You]**: always 3 beasts, also for a group, so new players can get the hang of the game. The bigger boards come together with the following screen.
 - **The board grows with the group.** Five heroes on a small board would run out of blocks and get in each other's way. The middle of the level stays the same, and more land is opened around it.
 - **Blocks grow with the board:** about 1 square in 4 has a loose block.
 - **Toughness doesn't grow.** Otherwise Weight would lose its meaning in a group.

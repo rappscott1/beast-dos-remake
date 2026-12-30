@@ -80,7 +80,7 @@ test("an enraged Big H smashes loose blocks and is dizzy after a solid one", () 
 const team = (level, slots) => R.newRound({ bare: true, level, slots });
 const put = (p, x, y, z) => { p.x = x; p.y = y; p.z = z; p.from = [x, y, z]; };
 test("more players, more beasts, and everybody starts on a free square", () => {
-  const one = R.newRound({ seed: 3 }), five = R.newRound({ seed: 3, slots: [0, 1, 2, 3, 4] }); assert.equal(one.total, 6); assert.equal(five.total, 19); assert.equal(new Set(five.heroes.map(p => pos(p).join())).size, 5);
+  const all = [0, 1, 2, 3, 4], one = R.newRound({ seed: 3, round: 2 }), five = R.newRound({ seed: 3, round: 2, slots: all }); assert.equal(one.total, 7); assert.equal(five.total, 22); for (const slots of [[0], [0, 1, 2], all]) assert.equal(R.newRound({ seed: 3, slots }).total, 3); // the first level stays small assert.equal(new Set(five.heroes.map(p => pos(p).join())).size, 5);
 });
 test("a block hops a friend on top, never squashes them", () => {
   const G = team(flat(["000000"]), [0, 1]), f = G.heroes[1], b = R.addBlock(G, 1, 0, 0); put(f, 2, 0, 0); press(G, E); assert.deepEqual(pos(b), [2, 0, 0]); assert.deepEqual(pos(f), [2, 0, 1]); press(G, E); assert.deepEqual(pos(f), [3, 0, 1], "and rides along"); assert.equal(f.hearts, 3);
