@@ -1,6 +1,6 @@
 # Block the Beast
 
-A remake of the 1984 DOS game Beast, with height. You have no weapon. You have blocks: push them into the H-shaped beasts and squash them against something. Now with ramps, bridges, ledges, and up to 5 players together. There are 2 worlds with 5 levels and a boss each, and 5 heroes.
+A remake of the 1984 DOS game Beast, with height. You have no weapon. You have blocks: push them into the H-shaped beasts and squash them against something. Now with ramps, bridges, ledges, and up to 5 players together. There are 3 worlds with 5 levels and a boss each, and 6 heroes.
 
 ## Play
 
@@ -22,8 +22,11 @@ A remake of the 1984 DOS game Beast, with height. You have no weapon. You have b
 - **Capital H (the boss):** make it charge into a solid block, then push any block into it while it's dizzy. It has 4 lives.
 - **Hopper (green):** jumps up and down cliffs, and is dizzy for a moment after it lands. **Digger (brown):** tunnels under a loose block. Moving earth shows where.
 - **The Ladder (the second boss):** only blocks that fall on it hurt it. Lure it to a cliff, and stay off the red squares.
+- **Twins (pink):** two on a rope. If you squash one, it's back after 5 seconds, so squash the other one quickly. **Mimic:** looks like a green block until you touch it, but it blinks.
+- **The Bridge Keeper (the third boss):** stands under the bridges. Drop blocks on it, and get off the red squares when it shakes.
+- **Water:** nobody can cross it, but a block you push in fills its square. **Lifts** carry everything that stands on them.
 - **Smooth stone:** a block you push onto it slides on.
-- **Heroes:** the Scout dashes past beasts, the Smith makes a block solid for 10 seconds, the Carpenter builds a ramp or a bridge. Beat world 1 for the Climber, who climbs with a rope, and the Bell Ringer, whose bell calls the beasts.
+- **Heroes:** the Scout dashes past beasts, the Smith makes a block solid for 10 seconds, the Carpenter builds a ramp or a bridge. Beat world 1 for the Climber, who climbs with a rope, and the Bell Ringer, whose bell calls the beasts. Beat world 2 for the Mason, who makes new blocks.
 - **Coins** buy Weight, Hearts, speed and more. You keep them when you lose. Two beasts with one push pay double.
 - **After a hit** you can walk through beasts for 3 seconds.
 - **With friends:** you walk through each other, and can push together from one square. One of you starts a group, the others type the 2-digit code. A friend who stands beside your grave for 3 seconds brings you back.

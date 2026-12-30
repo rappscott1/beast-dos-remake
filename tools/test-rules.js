@@ -116,7 +116,7 @@ test("a friend who steps away in time isn't hit", () => {
 });
 const same = (H, C) => { const row = G => JSON.stringify([G.heroes.map(p => [p.slot, ...pos(p), p.hearts, p.down]), G.beasts.map(b => [b.id, ...pos(b), b.kind, b.lives]).sort((a, b) => a[0] - b[0]), G.high.join(), G.coins, G.heroes.map(p => [p.kind, p.most, p.up.weight, p.up.feet]), G.blocks.filter(b => !b.solid).map(b => [b.id, ...pos(b)]).sort((a, b) => a[0] - b[0])]); const inn = (A, B) => A.planks.every(q => q.t < 1 || B.planks.some(o => o.x === q.x && o.y === q.y && o.z === q.z && String(o.up) === String(q.up) && (o.what || 0) === (q.what || 0))); return row(H) === row(C) && inn(H, C) && inn(C, H); }; // a plank that's about to go may be gone on one side
 function online(seed, secs, lag, loss) { // one host, four friends, and a line that is slow and loses messages
-  let k = seed; const dice = () => (k = (k * 48271) % 2147483647) / 2147483647, slots = [0, 1, 2, 3, 4], round = 1 + seed % 10, kinds = Object.keys(R.HEROES), crew = Object.fromEntries(slots.map(j => [j, { kind: kinds[(j + seed) % 5], up: { feet: j, weight: j % 3 } }])), H = R.newRound({ seed, slots, round, crew }), air = []; for (const p of H.heroes) p.far = p.slot > 0;
+  let k = seed; const dice = () => (k = (k * 48271) % 2147483647) / 2147483647, slots = [0, 1, 2, 3, 4], round = 1 + seed % 15, kinds = Object.keys(R.HEROES), crew = Object.fromEntries(slots.map(j => [j, { kind: kinds[(j + seed) % 6], up: { feet: j, weight: j % 3 } }])), H = R.newRound({ seed, slots, round, crew }), air = []; for (const p of H.heroes) p.far = p.slot > 0;
   const friends = [1, 2, 3, 4].map(me => R.joinRound({ me, round, crew, size: 5 })), dirs = slots.map(() => null); let now = 0, seq = 0, most = 0; const send = go => { if (dice() > loss) air.push([now + lag * (0.5 + dice()), go]); };
   for (let i = 0; i < secs * 60; i++) {
     now += DT; const calm = i > (secs - 3) * 60; if (i % 12 === 0) slots.forEach(j => { dirs[j] = calm || dice() < 0.2 ? null : R.DIRS[Math.floor(dice() * 4)]; }); if (calm) for (const b of H.beasts) b.dizzy = 9;
@@ -223,20 +223,58 @@ test("Quick Hands, Aftershock and Thick Skin work", () => {
   const P = as("scout", flat(["000", "000"]), { skin: 3 }), b = R.addBeast(P, "beast", 1, 0, 0); b.wait = 99; press(P, E); assert.equal(P.hero.hearts, 2); assert.ok(b.dizzy > 1.5);
 });
 
+/* world 3 */
+const river = (row = "1101111", x = 2, more) => flat([row, row.replace(/0/g, "0")], { water: [[x, 0, x, 1]], ...more });
+test("nobody walks into the river, but a block that falls in becomes ground", () => {
+  const G = make(river()); press(G, E); press(G, E); assert.equal(G.hero.x, 1); const M = make(river("1110111", 3)); const b = R.addBlock(M, 1, 0, 1), n = M.regrow.length; press(M, E); press(M, E); wait(M, 1);
+  assert.ok(!M.blocks.includes(b) && heard(M, "fill")); assert.equal(M.high[0][3], 1); assert.equal(M.regrow.length, n + 1); assert.deepEqual(M.filled, [3]); for (let i = 0; i < 4; i++) press(M, E); assert.ok(M.hero.x >= 4, "walks over it: " + M.hero.x);
+});
+test("a beast pushed into the river climbs out dizzy", () => { const G = make(river("1110111", 3)), b = freeze(R.addBeast(G, "beast", 2, 0, 1)); R.addBlock(G, 1, 0, 1); press(G, E); b.dizzy = 0; wait(G, 0.6); assert.ok(heard(G, "splash")); assert.ok(!R.wet(G, ...pos(b)) && b.dizzy > 0 && G.beasts.includes(b)); });
+test("a lift carries you, a block and a beast up and down", () => {
+  for (const what of ["hero", "block", "beast"]) { const G = make(flat(["00000", "00000"], { start: what === "hero" ? [2, 0] : [0, 1], lifts: [[2, 0, 0, 2]] })), e = what === "hero" ? G.hero : what === "block" ? R.addBlock(G, 2, 0, 0) : freeze(R.addBeast(G, "beast", 2, 0, 0)); let top = 0, low = 9;
+    for (let i = 0; i < 60 * 12; i++) { R.step(G, {}, DT); assert.ok(e.z >= G.high[0][2]); if (what === "beast") e.dizzy = 9; top = Math.max(top, e.z); if (top === 2) low = Math.min(low, e.z); } assert.deepEqual([top, low], [2, 0], what); }
+});
+test("beat both Twins within 5 seconds, or the other one is back", () => {
+  const G = make(flat(["0".repeat(12), "0".repeat(12)], { start: [0, 0] })), a = R.addBeast(G, "twin", 2, 0, 0), b = R.addBeast(G, "twin", 9, 1, 0); a.mate = b.id; b.mate = a.id; R.addBlock(G, 1, 0, 0); R.addBlock(G, 3, 0, 0, true); freeze(a); freeze(b); G.hero.up.weight = 2; press(G, E);
+  assert.equal(G.beasts.length, 1); assert.equal(G.coins, 0); wait(G, 4); assert.equal(G.beasts.length, 1); wait(G, 1.5); assert.equal(G.beasts.length, 2); assert.equal(G.beasts[1].mate, b.id); assert.equal(b.mate, G.beasts[1].id);
+});
+test("a Mimic stands still until you touch it", () => {
+  const G = make(flat(["00000"])), b = R.addBeast(G, "mimic", 2, 0, 0); R.addBeast(G, "egg", 4, 0, 0).hatch = 99; wait(G, 3); assert.deepEqual(pos(b), [2, 0, 0]); assert.ok(b.hid); press(G, E); press(G, E); assert.ok(!b.hid && heard(G, "mimic")); assert.equal(G.hero.hearts, 3); wait(G, 3); assert.ok(G.hero.hearts < 3);
+});
+test("the Mason puts a block down, fills the river with it, and pulls two", () => {
+  const G = as("mason", river()); use(G, E); assert.ok(R.voxel(G, 1, 0, 1)); G.hero.cool = 0; press(G, E); wait(G, 1); assert.equal(G.high[0][2], 1); assert.equal(G.regrow.length, 0); assert.equal(G.made.length, 0);
+  for (const [arms, most] of [[0, 2], [1, 3]]) { const P = as("mason", flat(["00000000"], { start: [3, 0] }), { arms }); for (const x of [0, 1, 2]) R.addBlock(P, x, 0, 0); press(P, E, true); assert.equal([4, 3, 2, 1, 0].filter(x => R.voxel(P, x, 0, 0) && x > 3 - most && x < 4).length, most); assert.equal(!!R.voxel(P, 0, 0, 0), most < 3); }
+  const O = as("mason", flat(["0".repeat(20), "0".repeat(20)])); for (let i = 0; i < 9; i++) { O.hero.x = i * 2; O.hero.cool = 0; use(O, S); } assert.ok(O.made.length <= TUNE.made && O.blocks.length === O.made.length, "only so many at once");
+});
+test("Second Wind gets you up once", () => { const G = as("scout", flat(["00000", "00000"]), { wind: 1 }); G.hero.hearts = 1; const b = R.addBeast(G, "beast", 1, 0, 0); wait(G, 1.5); assert.equal(G.hero.hearts, 1); assert.ok(heard(G, "wind") && !G.over); wait(G, 6); assert.equal(G.over, "lost"); });
+test("beasts in world 3 are tougher", () => { const G = make(flat(["00000"], { tough: { beast: 2 } })); R.addBlock(G, 1, 0, 0); R.addBlock(G, 3, 0, 0); const b = freeze(R.addBeast(G, "beast", 2, 0, 0)); press(G, E); assert.ok(G.beasts.includes(b) && !b.rage); });
+test("only a drop hurts the Bridge Keeper", () => {
+  const rows = ["1111111111", "0000000000", "0000000000"], G = make(flat(rows, { start: [0, 1] })), b = freeze(R.addBeast(G, "keeper", 2, 1, 0)); R.addBeast(G, "egg", 9, 2, 0).hatch = 99; const n = b.lives; R.addBlock(G, 1, 1, 0); R.addBlock(G, 4, 1, 0, true); press(G, E); assert.equal(b.lives, n);
+  const D = make(flat(["1111111111", "1111111111", "0000000000", "0000000000"], { start: [2, 0] })), k = freeze(R.addBeast(D, "keeper", 2, 2, 0)), m = k.lives; R.addBeast(D, "egg", 9, 3, 0).hatch = 99; R.addBlock(D, 2, 1, 1); press(D, S); wait(D, 1); assert.equal(k.lives, m - 1); assert.ok(D.beasts.length > 2, "it calls new ones");
+});
+test("the Bridge Keeper shakes the bridge above it, after a warning", () => {
+  const G = make(flat(["11111", "00000", "00000", "00000", "11111"], { start: [2, 0], bridges: [[2, 1, 1], [2, 2, 1], [2, 3, 1]] })), b = R.addBeast(G, "keeper", 2, 3, 0); b.calm = 0; b.wait = 0; press(G, S); assert.deepEqual(pos(G.hero), [2, 1, 1]); assert.ok(heard(G, "grip")); assert.equal(G.hero.hearts, 3); b.x = 2; wait(G, 1.2); assert.ok(heard(G, "quake")); assert.equal(G.hero.hearts, 2);
+});
+
 /* the real levels */
 for (let round = 1; round <= R.LEVELS.length; round++) for (const size of [1, 2, 3, 4, 5]) for (const risen of round === 1 ? [false, true] : [false]) test(`level ${round}${risen ? " after it rose" : ""} for ${size}: every square can be reached and has a way back, and the ramps are free`, () => {
   const G = R.newRound({ bare: true, round, size }); assert.ok(G.high.every(r => r.length === G.w)); if (risen) R.rise(G); for (const [k, q] of G.ramp) { const x = k % G.w, y = Math.floor(k / G.w); assert.ok(!R.voxel(G, x - q.up[0], y - q.up[1], q.lo), "below " + [x, y]); assert.ok(!R.voxel(G, x + q.up[0], y + q.up[1], q.lo + 1), "above " + [x, y]); assert.equal(G.high[y + q.up[1]][x + q.up[0]], q.lo + 1, "ramp " + [x, y]); }
   const home = pos(G.hero), all = new Set([home.join()]), line = [home], into = new Map(), miss = []; // into = from where you can step onto a square
-  for (const q of line) for (const d of R.DIRS) { const t = R.walk(G, ...q, d); if (!t) continue; const k = t.join(); if (!into.has(k)) into.set(k, []); into.get(k).push(q.join()); if (!all.has(k)) { all.add(k); line.push(t); } }
+  const lifts = [...G.lift.values()], step = (q, t) => { const k = t.join(); if (!into.has(k)) into.set(k, []); into.get(k).push(q.join()); if (!all.has(k)) { all.add(k); line.push(t); } };
+  for (const q of line) for (const up of lifts.length ? [0, 1, 2] : [0]) { // with the lifts low, and one and two levels up
+    for (const l of lifts) { G.high[l.y][l.x] = Math.min(l.hi, l.lo + up); if (l.x === q[0] && l.y === q[1]) for (const z of [q[2] - 1, q[2] + 1]) if (z >= l.lo && z <= l.hi) step(q, [l.x, l.y, z]); }
+    if (R.holds(G, ...q)) for (const d of R.DIRS) { const t = R.walk(G, ...q, d); if (t) step(q, t); }
+  }
+  for (const l of lifts) G.high[l.y][l.x] = l.lo;
   const back = new Set([home.join()]); for (const k of back) for (const q of into.get(k) || []) back.add(q); const L = R.LEVELS[round - 1], [w, h] = R.TUNE.size[L.same ? 0 : size - 1]; assert.equal(G.w, Math.max(w, L.land[0].length)); assert.equal(G.h, Math.max(h, L.land.length));
-  for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const q = [x, y, G.high[y][x]]; if (!R.voxel(G, ...q) && !(all.has(q.join()) && back.has(q.join()))) miss.push(q.join()); }
+  for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const q = [x, y, G.high[y][x]]; if (!R.voxel(G, ...q) && !G.water.has(x + y * G.w) && !(all.has(q.join()) && back.has(q.join()))) miss.push(q.join()); }
   assert.deepEqual(miss, []);
 });
 test("300 rounds of wild play never break the world", () => {
   let squashed = 0, lost = 0, rages = 0;
   for (let seed = 1; seed <= 300; seed++) {
     if (seed % parts !== part - 1) continue;
-    const kinds = Object.keys(R.HEROES), G = R.newRound({ seed, round: 1 + seed % 10, crew: { 0: { kind: kinds[seed % 5], up: { feet: seed % 6, shock: seed % 4, skin: seed % 3 } } } }), loose = G.blocks.filter(b => !b.solid).length; assert.ok(loose > 50); let dir = E, k = seed;
+    const kinds = Object.keys(R.HEROES), G = R.newRound({ seed, round: 1 + seed % 15, crew: { 0: { kind: kinds[seed % 6], up: { arms: seed % 4, feet: seed % 6, shock: seed % 4, skin: seed % 3 } } } }), loose = G.blocks.filter(b => !b.solid).length; assert.ok(loose > 50); let dir = E, k = seed;
     for (let i = 0; i < 60 * 60 && !G.over; i++) {
       if (i % 9 === 0) { k = (k * 1103515245 + 12345) % 2147483648; dir = R.DIRS[(k >> 16) % 4]; } G.hero.hearts = Math.max(G.hero.hearts, seed % 3 ? 1 : 3);
       R.step(G, { dir, pull: (k >> 20) % 3 === 0, skill: (k >> 22) % 5 === 0 }, DT);
@@ -245,7 +283,7 @@ test("300 rounds of wild play never break the world", () => {
       for (const b of G.blocks) { assert.equal(R.voxel(G, ...pos(b)), b); assert.ok(b.z >= G.high[b.y][b.x], "block inside the ground"); assert.ok(!seen.has(pos(b).join())); seen.add(pos(b).join()); }
       assert.ok(!seen.has(pos(G.hero).join()), "hero inside a block"); // sharing a square with a beast is fine after a hit
       for (const b of G.beasts) if (b.under) assert.ok(b.kind === "digger"); else if (b.wide) { for (const x of [b.x, b.x + 1]) { assert.ok(x < G.w && b.z === G.high[b.y][x]); assert.ok(!seen.has([x, b.y, b.z].join()), "Capital H in something: seed " + seed); seen.add([x, b.y, b.z].join()); } } else { assert.ok(b.x >= 0 && b.y >= 0 && b.x < G.w && b.y < G.h && b.z >= G.high[b.y][b.x]); assert.ok(!seen.has(pos(b).join()), `two things in one place: seed ${seed}, ${b.kind || "hero"} at ${pos(b)}`); seen.add(pos(b).join()); }
-      assert.equal(G.blocks.filter(b => !b.solid).length + G.regrow.length, loose);
+      assert.equal(G.blocks.filter(b => !b.solid && !G.made.includes(b)).length + G.regrow.length, loose); assert.ok(G.made.length <= TUNE.made + 2);
     }
     if (G.over === "lost") lost++;
   }
