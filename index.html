@@ -164,8 +164,8 @@ const LEVELS = [{ // like 1984. After the first squash the land rises
   start: [12, 14]
 }, {
   name: "The Slide", beasts: { beast: 6, big: 2, hopper: 2 },
-  land: rows([2, "332111111111111111111233"], [3, "1".repeat(24)], [10, FLAT]), slick: [[6, 2, 17, 2], [9, 3, 9, 4], [14, 3, 14, 4], [3, 8, 20, 8], [8, 9, 8, 11], [15, 9, 15, 11], [3, 12, 20, 12]],
-  ramps: [[3, 0, W], [2, 0, W], [20, 0, E], [21, 0, E], [4, 5, N], [19, 5, N], [11, 5, N]], bridges: [],
+  land: rows([3, "333211111111111111112333"], [3, "1".repeat(24)], [9, FLAT]), slick: [[6, 2, 17, 2], [9, 3, 9, 5], [14, 3, 14, 5], [3, 8, 20, 8], [8, 9, 8, 11], [15, 9, 15, 11], [3, 12, 20, 12]],
+  ramps: [[4, 0, W], [3, 0, W], [19, 0, E], [20, 0, E], [4, 6, N], [19, 6, N], [11, 6, N]], bridges: [],
   solids: [[0, 1], [23, 1], [7, 0], [16, 0], [12, 1], [1, 4], [22, 4], [6, 4], [17, 4], [1, 7], [22, 7], [11, 10], [12, 10], [5, 10], [18, 10], [1, 12], [22, 12], [7, 14], [16, 14]],
   start: [11, 14]
 }, {
@@ -1211,7 +1211,7 @@ function draw() {
 const again = round => net ? hostRound(round) : begin(round);
 
 /* ---- 2i2. NEW RELEASES: the page asks the website if there is a newer one, and never interrupts a round (the same way as in Survival) ---- */
-const RELEASE = 9; // tools/publish.js raises this by itself: don't change it by hand
+const RELEASE = 10; // tools/publish.js raises this by itself: don't change it by hand
 const fresh = { newer: 0, busy: false, say: "", sayT: 0, wait: 0, touched: -1e9 }; // newer = the release we could update to, wait = seconds until the next look
 const note = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* private window */ } } };
 async function lookForNew() { // "no-cache" = always ask the website. If nothing changed it answers with a few bytes; if it did, the new page is stored, ready for the reload

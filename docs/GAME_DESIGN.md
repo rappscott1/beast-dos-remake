@@ -182,7 +182,7 @@ A boss needs 3 to 5 good squashes instead of one.
 
 **World 1 as built:** 1-1 The Old Field (3 beasts, starts flat, then rises), 1-2 The Hills (Big H), 1-3 The Nest (eggs and hatchlings), 1-4 The Bridge, 1-5 Capital H.
 
-**World 2 as built:** 2-1 The Stone Steps (Hoppers, land up to 3 high), 2-2 The Slide (smooth stone), 2-3 The Dig Site (Diggers), 2-4 The Great Pit (36 × 22 squares, the first level larger than the screen), 2-5 The Ladder. In 2-1 and 2-3 every height has at least 3 × 3 squares of room, because blocks are hard to push around on a strip of 2.
+**World 2 as built:** 2-1 The Stone Steps (Hoppers, land up to 3 high), 2-2 The Slide (smooth stone), 2-3 The Dig Site (Diggers), 2-4 The Great Pit (36 × 22 squares, the first level larger than the screen), 2-5 The Ladder. In 2-1, 2-2 and 2-3 every height except the stairs has at least 3 × 3 squares of room, because blocks are hard to push around on a strip of 2.
 
 **World 3 as built:** 3-1 The Crossing (a river with two bridges, Twins), 3-2 The Lifts (lifts up to the high ground), 3-3 Stepping Stones (two rivers to fill in, Mimics), 3-4 Two Boards (36 × 22 squares, with long bridges over the low land), 3-5 The Bridge Keeper. Every beast here is tougher, as in the table of section 4. Twins never get more than 4 squares apart.
 

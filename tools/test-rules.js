@@ -270,11 +270,11 @@ for (let round = 1; round <= R.LEVELS.length; round++) for (const size of [1, 2,
   for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const q = [x, y, G.high[y][x]]; if (!R.voxel(G, ...q) && !G.water.has(x + y * G.w) && !(all.has(q.join()) && back.has(q.join()))) miss.push(q.join()); }
   assert.deepEqual(miss, []);
 });
-test("the Stone Steps and the Dig Site have room to push on every height", () => {
-  for (const name of ["The Stone Steps", "The Dig Site"]) for (const size of [1, 3, 5]) {
+test("the Stone Steps, the Slide and the Dig Site have room to push on every height", () => {
+  for (const name of ["The Stone Steps", "The Slide", "The Dig Site"]) for (const size of [1, 3, 5]) {
     const G = R.newRound({ round: 1 + R.LEVELS.findIndex(l => l.name === name), size, bare: true }), H = (x, y) => (G.high[y] || [])[x], three = [0, 1, 2], tight = [];
     for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const z = H(x, y), stair = [E, W].some(d => H(x + d[0], y) > z && H(x - d[0], y) < z); if (!stair && !three.some(a => three.some(b => three.every(i => three.every(j => H(x - a + i, y - b + j) === z))))) tight.push([x, y, z].join()); }
-    assert.deepEqual(tight, [], name); // every square is part of a flat piece of 3 x 3. Only the stairs beside the little hill are narrower
+    assert.deepEqual(tight, [], name); // every square is part of a flat piece of 3 x 3. Only the stairs are narrower
   }
 });
 test("300 rounds of wild play never break the world", () => {
