@@ -125,9 +125,9 @@ const LEVELS = [{ // like 1984. After the first squash the land rises
 }, {
   name: "The Hills", song: "hills", tip: "The purple Big H needs a wall or a solid yellow block behind it, or a block from above",
   extra: 0.3, beasts: { beast: 6, big: 1 },
-  land: rows([2, "111111112222222211111111"], [2, "1".repeat(24)], [4, FLAT], [3, "001111100000000001111000"], [4, FLAT]),
-  ramps: [[3, 4, N], [11, 4, N], [20, 4, N], [11, 2, N], [7, 1, E], [16, 0, W], [4, 11, N], [7, 9, W], [16, 9, E], [19, 11, N]], bridges: [],
-  solids: [[1, 1], [5, 0], [18, 2], [22, 1], [13, 3], [9, 0], [14, 1], [1, 6], [6, 6], [9, 8], [14, 6], [18, 6], [22, 8], [10, 12], [13, 10], [2, 13], [17, 13], [21, 12]],
+  land: rows([3, "111111112222222211111111"], [3, LOW], [3, FLAT], [3, "000111110000000001111000"], [3, FLAT]),
+  ramps: [[3, 6, N], [11, 6, N], [20, 6, N], [11, 3, N], [7, 1, E], [16, 1, W], [5, 12, N], [8, 10, W], [16, 10, E], [19, 12, N]], bridges: [],
+  solids: [[1, 1], [5, 0], [18, 2], [22, 1], [13, 4], [9, 0], [14, 1], [1, 7], [6, 7], [10, 8], [14, 7], [18, 7], [22, 8], [10, 12], [13, 10], [2, 13], [17, 13], [21, 12]],
   start: [11, 13]
 }, {
   name: "The Long Ridge", song: "field", tip: "An angry Big H runs straight at you. Let it hit something solid, and it's dizzy", extra: 0.3, beasts: { beast: 6, big: 2 },
@@ -144,7 +144,7 @@ const LEVELS = [{ // like 1984. After the first squash the land rises
 }, {
   name: "The Nest", song: "field", tip: "Squash the eggs before they hatch! You can roll them along",
   extra: 0.5, beasts: { beast: 5, big: 1, egg: 3 },
-  land: rows([4, "222211100000000001112222"], [5, "111111100000000001111111"], [1, FLAT], [2, "000000000011110000000000"], [3, FLAT]),
+  land: rows([4, "222211100000000001112222"], [5, "111111100000000001111111"], [3, "000000000011110000000000"], [3, FLAT]),
   ramps: [[3, 9, N], [7, 5, W], [2, 4, N], [4, 1, W], [20, 9, N], [16, 5, E], [21, 4, N], [19, 1, E], [9, 10, E], [12, 12, N]], bridges: [],
   solids: [[1, 1], [22, 1], [5, 3], [18, 3], [0, 6], [5, 7], [18, 7], [23, 6], [10, 2], [13, 4], [11, 7], [8, 8], [15, 8], [4, 12], [7, 12], [16, 12], [19, 12], [22, 13], [1, 13]],
   start: [11, 13]
@@ -169,13 +169,13 @@ const LEVELS = [{ // like 1984. After the first squash the land rises
     "000000000000000000000000",
     "000000000000000011111000",
     "000000000000000011111000",
-    "000000000000000000000000",
+    "000000000000000011111000",
     "000000000000000000000000",
     "000000000000000000000000",
     "000000000000000000000000",
     "000000000000000000000000"
   ],
-  ramps: [[3, 6, N], [9, 6, N], [6, 3, N], [8, 1, W], [16, 5, N], [21, 5, N], [18, 10, N], [15, 8, E]], // x, y, the way up
+  ramps: [[3, 6, N], [9, 6, N], [6, 3, N], [8, 1, W], [16, 5, N], [21, 5, N], [18, 11, N], [15, 9, E]], // x, y, the way up
   bridges: [[11, 3, 1], [12, 3, 1], [13, 3, 1]], // x, y, height of the floor
   solids: [[1, 1], [4, 0], [10, 0], [5, 4], [1, 4], [17, 1], [22, 2], [19, 3], [2, 9], [6, 11], [10, 9], [13, 12], [20, 12], [22, 7], [3, 13], [16, 13], [13, 7], [20, 8]],
   start: [11, 12]
@@ -245,24 +245,24 @@ const LEVELS = [{ // like 1984. After the first squash the land rises
 }, { // larger than the screen
   name: "The Great Pit", song: "hills", tip: "The land is bigger than your screen. Arrows point to the last beasts",
   beasts: { beast: 9, big: 2, hopper: 3, digger: 2, egg: 2 }, extra: 0.6,
-  land: rows([4, "3333" + "2".repeat(28) + "3333"], [3, "2222" + "1".repeat(28) + "2222"], [3, "2211" + "0".repeat(28) + "1122"], [2, "2211" + "0000000000122222210000000000" + "1122"], [1, "2211" + "0".repeat(28) + "1122"], [3, "0".repeat(36)], [3, "000000111110000000000000011111000000"], [3, "0".repeat(36)]),
-  ramps: [[4, 2, W], [31, 2, E], [8, 4, N], [17, 4, N], [27, 4, N], [10, 7, N], [18, 7, N], [25, 7, N], [4, 9, W], [2, 10, W], [31, 9, E], [33, 10, E], [13, 10, E], [14, 10, E], [22, 11, W], [21, 11, W], [8, 19, N], [27, 19, N], [11, 17, W], [24, 17, E]], bridges: [],
+  land: rows([4, "3333" + "2".repeat(28) + "3333"], [3, "2222" + "1".repeat(28) + "2222"], [3, "222111" + "0".repeat(24) + "111222"], [3, "222111" + "000000001222222100000000" + "111222"], [3, "0".repeat(36)], [3, "000000111110000000000000011111000000"], [3, "0".repeat(36)]),
+  ramps: [[4, 2, W], [31, 2, E], [8, 4, N], [17, 4, N], [27, 4, N], [10, 7, N], [18, 7, N], [25, 7, N], [6, 9, W], [3, 10, W], [29, 9, E], [32, 10, E], [13, 11, E], [14, 11, E], [22, 11, W], [21, 11, W], [8, 19, N], [27, 19, N], [11, 17, W], [24, 17, E]], bridges: [],
   slick: [[11, 5, 15, 5], [20, 5, 24, 5], [9, 14, 26, 14]],
-  solids: [[1, 1], [34, 1], [7, 1], [13, 2], [22, 2], [28, 1], [18, 0], [1, 5], [34, 5], [6, 5], [29, 5], [14, 6], [21, 6], [0, 9], [35, 9], [7, 9], [28, 9], [11, 11], [24, 12], [17, 9], [18, 12], [6, 13], [29, 13], [2, 14], [33, 14], [14, 16], [21, 16], [8, 17], [27, 17], [3, 18], [32, 18], [12, 20], [23, 20], [17, 18], [5, 21], [30, 21]],
+  solids: [[1, 1], [34, 1], [7, 1], [13, 2], [22, 2], [28, 1], [18, 0], [1, 5], [34, 5], [6, 5], [29, 5], [14, 6], [21, 6], [0, 9], [35, 9], [8, 8], [27, 8], [11, 11], [24, 12], [17, 8], [18, 12], [6, 13], [29, 13], [2, 14], [33, 14], [14, 16], [21, 16], [8, 17], [27, 17], [3, 18], [32, 18], [12, 20], [23, 20], [17, 18], [5, 21], [30, 21]],
   start: [17, 20]
 }, {
   name: "The Ladder", song: "boss", tip: "The Ladder: only blocks from above hurt it. Lure it to a cliff!",
   beasts: { beast: 3, hopper: 1 }, ladder: [11, 7],
-  land: rows([3, "2".repeat(24)], [2, "111111000000000000111111"], [3, FLAT], [2, "000011100000000001110000"], [5, FLAT]),
-  ramps: [[3, 3, N], [20, 3, N], [2, 5, N], [21, 5, N], [5, 10, N], [18, 10, N], [7, 8, W], [16, 8, E]], bridges: [],
-  solids: [[1, 0], [22, 0], [11, 0], [0, 4], [23, 4], [8, 5], [15, 5], [2, 8], [21, 8], [9, 10], [14, 10], [3, 12], [20, 12], [7, 13], [16, 13]],
+  land: rows([3, "2".repeat(24)], [3, "111111000000000000111111"], [3, FLAT], [3, "000011100000000001110000"], [3, FLAT]),
+  ramps: [[3, 3, N], [20, 3, N], [2, 6, N], [21, 6, N], [5, 12, N], [18, 12, N], [7, 10, W], [16, 10, E]], bridges: [],
+  solids: [[1, 0], [22, 0], [11, 0], [0, 4], [23, 4], [8, 5], [15, 5], [2, 8], [21, 8], [9, 10], [14, 10], [3, 13], [20, 13], [7, 13], [16, 13]],
   start: [11, 13]
 }, { // ---- world 3: The River. water: from x, y to x, y. The land there is the river bed, one level lower. lifts: x, y, lowest, highest
   name: "The Crossing", song: "river", tip: "Beasts with 2 dots need a wall, a drop or more Weight. Beat both Twins within 5 seconds!",
   tough: RIVER, extra: 0.6, beasts: { beast: 5, big: 1, twin: 1 }, // twin: so many pairs
-  land: rows([3, "222222211111111112222222"], [3, LOW], [2, FLAT], [2, LOW], [2, "111111111222222111111111"], [3, LOW]), water: [[0, 6, 23, 7]],
-  ramps: [[3, 3, N], [20, 3, N], [7, 1, W], [16, 1, E], [11, 12, N], [8, 10, E], [15, 11, W]], bridges: [[5, 6, 1], [5, 7, 1], [18, 6, 1], [18, 7, 1]],
-  solids: [[1, 1], [22, 1], [10, 1], [13, 2], [8, 4], [15, 4], [1, 5], [22, 5], [11, 5], [2, 9], [21, 9], [12, 10], [5, 11], [18, 11], [1, 13], [22, 13], [8, 13], [15, 13]],
+  land: rows([3, "222222211111111112222222"], [3, LOW], [2, FLAT], [3, "111111111222222111111111"], [4, LOW]), water: [[0, 6, 23, 7]],
+  ramps: [[3, 3, N], [20, 3, N], [7, 1, W], [16, 1, E], [11, 11, N], [8, 9, E], [15, 9, W]], bridges: [[5, 6, 1], [5, 7, 1], [18, 6, 1], [18, 7, 1]],
+  solids: [[1, 1], [22, 1], [10, 1], [13, 2], [8, 4], [15, 4], [1, 5], [22, 5], [11, 5], [2, 9], [21, 9], [13, 9], [5, 11], [18, 11], [1, 13], [22, 13], [8, 13], [15, 13]],
   start: [12, 14]
 }, {
   name: "The Bend", song: "hills", tip: "Keep the Twins apart from the crowd, and squash them one right after the other", tough: RIVER, extra: 0.6, beasts: { beast: 5, big: 1, twin: 2 },
@@ -273,8 +273,8 @@ const LEVELS = [{ // like 1984. After the first squash the land rises
 }, {
   name: "The Lifts", song: "river", tip: "Lifts go up and down with everything on them, blocks and beasts too",
   tough: RIVER, extra: 0.6, beasts: { beast: 4, big: 1, hopper: 1, twin: 1 },
-  land: rows([4, "3".repeat(24)], [2, "111111111122221111111111"], [3, LOW], [2, FLAT], [4, LOW]), water: [[0, 9, 23, 10]], lifts: [[4, 4, 1, 3], [19, 4, 1, 3], [7, 12, 1, 2], [16, 12, 1, 2]],
-  ramps: [[11, 6, N], [12, 6, N], [9, 5, E], [14, 5, W], [11, 4, N], [12, 4, N]], bridges: [[3, 9, 1], [3, 10, 1], [11, 9, 1], [11, 10, 1], [20, 9, 1], [20, 10, 1]],
+  land: rows([3, "3".repeat(24)], [3, "111111111122221111111111"], [3, LOW], [2, FLAT], [4, LOW]), water: [[0, 9, 23, 10]], lifts: [[4, 3, 1, 3], [19, 3, 1, 3], [7, 12, 1, 2], [16, 12, 1, 2]],
+  ramps: [[11, 6, N], [12, 6, N], [9, 5, E], [14, 5, W], [11, 3, N], [12, 3, N]], bridges: [[3, 9, 1], [3, 10, 1], [11, 9, 1], [11, 10, 1], [20, 9, 1], [20, 10, 1]],
   solids: [[1, 1], [22, 1], [8, 0], [15, 0], [6, 2], [17, 2], [1, 5], [22, 5], [7, 6], [16, 6], [1, 8], [22, 8], [8, 8], [15, 8], [5, 12], [18, 12], [1, 13], [22, 13], [10, 13], [13, 13]],
   start: [11, 14]
 }, {
@@ -311,18 +311,18 @@ const LEVELS = [{ // like 1984. After the first squash the land rises
 }, { // larger than the screen. The bridges make a second board above the first
   name: "Two Boards", song: "river", tip: "Bridges are a second board: drop blocks on whoever walks below",
   tough: RIVER, extra: 0.55, beasts: { beast: 8, big: 2, hopper: 2, mimic: 2, twin: 2 },
-  land: rows([2, "1".repeat(36)], [4, "111122222211111222222111112222221111"], [4, "1".repeat(36)], [2, "0".repeat(36)], [3, "1".repeat(36)], [4, "111122222211111222222111112222221111"], [3, "1".repeat(36)]), water: [[0, 10, 35, 11]],
+  land: rows([3, "1".repeat(36)], [3, "111122222211111222222111112222221111"], [4, "1".repeat(36)], [2, "0".repeat(36)], [3, "1".repeat(36)], [4, "111122222211111222222111112222221111"], [3, "1".repeat(36)]), water: [[0, 10, 35, 11]],
   lifts: [[10, 4, 1, 2], [25, 3, 1, 2], [10, 16, 1, 2], [25, 17, 1, 2]],
   ramps: [[5, 6, N], [3, 4, E], [19, 6, N], [15, 6, N], [27, 6, N], [32, 3, W], [5, 14, S], [8, 19, N], [19, 14, S], [16, 19, N], [27, 14, S], [30, 19, N], [3, 16, E], [32, 17, W]],
   bridges: [...[10, 11, 12, 13, 14].flatMap(x => [[x, 3, 2], [x, 17, 2]]), ...[21, 22, 23, 24, 25].flatMap(x => [[x, 4, 2], [x, 16, 2]]), ...[6, 7, 8, 9, 10, 11, 12, 13, 14].flatMap(y => [[17, y, 2], [29, y, 2]]), [7, 10, 1], [7, 11, 1], [12, 10, 1], [12, 11, 1], [23, 10, 1], [23, 11, 1]],
-  solids: [[1, 1], [34, 1], [12, 0], [23, 0], [6, 2], [18, 3], [31, 5], [1, 7], [34, 7], [10, 8], [25, 8], [14, 9], [21, 9], [3, 9], [32, 9], [1, 13], [34, 13], [10, 13], [25, 13], [14, 12], [21, 12], [7, 17], [18, 16], [28, 17], [1, 19], [34, 19], [12, 20], [23, 20]],
+  solids: [[1, 1], [34, 1], [12, 0], [23, 0], [7, 3], [18, 3], [31, 5], [1, 7], [34, 7], [10, 8], [25, 8], [14, 9], [21, 9], [3, 9], [32, 9], [1, 13], [34, 13], [10, 13], [25, 13], [14, 12], [21, 12], [7, 17], [18, 16], [28, 17], [1, 19], [34, 19], [12, 20], [23, 20]],
   start: [18, 21]
 }, {
   name: "The Bridge Keeper", song: "boss", tip: "The Bridge Keeper: drop blocks on it. When it shakes, get off its bridge!",
-  tough: RIVER, beasts: { beast: 3, hopper: 1 }, keeper: [11, 7], sand: [0, 5, 23, 9],
-  land: rows([2, "222111111111111111111222"], [3, LOW], [5, FLAT], [5, LOW]), lifts: [[8, 9, 0, 1], [15, 5, 0, 1]],
-  ramps: [[2, 5, N], [21, 5, N], [2, 9, S], [21, 9, S], [1, 2, N], [22, 2, N]], bridges: [5, 6, 7, 8, 9].flatMap(y => [[5, y, 1], [12, y, 1], [18, y, 1]]),
-  solids: [[0, 0], [23, 0], [8, 1], [15, 1], [11, 2], [4, 3], [19, 3], [0, 7], [23, 7], [9, 11], [14, 11], [3, 12], [20, 12], [7, 13], [16, 13]],
+  tough: RIVER, beasts: { beast: 3, hopper: 1 }, keeper: [11, 8], sand: [0, 6, 23, 10],
+  land: rows([3, "222111111111111111111222"], [3, LOW], [5, FLAT], [4, LOW]), lifts: [[8, 10, 0, 1], [15, 6, 0, 1]],
+  ramps: [[2, 6, N], [21, 6, N], [2, 10, S], [21, 10, S], [1, 3, N], [22, 3, N]], bridges: [6, 7, 8, 9, 10].flatMap(y => [[5, y, 1], [12, y, 1], [18, y, 1]]),
+  solids: [[0, 0], [23, 0], [8, 1], [15, 1], [11, 2], [4, 4], [19, 4], [0, 8], [23, 8], [9, 12], [14, 12], [3, 13], [20, 13], [7, 13], [16, 13]],
   start: [11, 13]
 }];
 function grow(L, n) { // more land around the level for a group. The edge goes on outwards, so what was reachable still is
@@ -1315,7 +1315,7 @@ function draw() {
 const again = round => net ? hostRound(round) : begin(round);
 
 /* ---- 2i2. NEW RELEASES: the page asks the website if there is a newer one, and never interrupts a round (the same way as in Survival) ---- */
-const RELEASE = 11; // tools/publish.js raises this by itself: don't change it by hand
+const RELEASE = 12; // tools/publish.js raises this by itself: don't change it by hand
 const fresh = { newer: 0, busy: false, say: "", sayT: 0, wait: 0, touched: -1e9 }; // newer = the release we could update to, wait = seconds until the next look
 const note = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* private window */ } } };
 async function lookForNew() { // "no-cache" = always ask the website. If nothing changed it answers with a few bytes; if it did, the new page is stored, ready for the reload
@@ -1341,7 +1341,7 @@ function drawUpdate(x, y, w = 420) { if (!fresh.newer || net) return; button(fre
    One device is the host. A free service (PeerJS) introduces the devices with a 2-digit code, then they talk directly.
    What they tell each other about the game is made and read by the rules (1h).
    There are two lines to each friend: "link" for things that must arrive, "fast" for the game itself, where only the newest counts. ---- */
-const GROUP_VER = 5; // raise this when the messages change, so old pages don't join new ones
+const GROUP_VER = 6; // raise this when the messages or the levels' maps change, so old pages don't join new ones
 const ROOM = "beast-remake-room-", TICK = 1 / 20, PLACES = 5;
 let net = null, groupMsg = "", typed = "", netTry = 0; // net = the group you're in, or null. netTry goes up when you give up on connecting, so late answers are ignored
 const myKey = (() => { const make = () => Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12); let k = ""; return () => { if (k) return k; if (MANY) return k = make(); try { k = localStorage.getItem("beast-remake-key") || ""; if (!k) localStorage.setItem("beast-remake-key", k = make()); } catch { k = k || make(); } return k; }; })(); // so you get your own colour back if you drop out

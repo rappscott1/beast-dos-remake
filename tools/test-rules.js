@@ -273,8 +273,7 @@ for (let round = 1; round <= R.LEVELS.length; round++) for (const size of [1, 2,
 test("every world has 10 levels with a boss at the end, and every level has a name, a tune and a tip of its own", () => {
   assert.equal(R.LEVELS.length, R.WORLDS.length * R.PER); R.LEVELS.forEach((l, i) => { assert.ok(l.song && l.tip, l.name); assert.equal(["capital", "ladder", "keeper"].some(k => l[k]), i % R.PER === R.PER - 1, l.name); }); for (const k of ["name", "tip"]) assert.equal(new Set(R.LEVELS.map(l => l[k])).size, R.LEVELS.length);
 });
-const TIGHT = ["The Hills", "The Nest", "The Bridge", "The Great Pit", "The Ladder", "The Crossing", "The Lifts", "Two Boards", "The Bridge Keeper"]; // older levels with narrow places
-for (const L of R.LEVELS.filter(l => !TIGHT.includes(l.name))) test(L.name + " has room to push on every height", () => {
+for (const L of R.LEVELS) test(L.name + " has room to push on every height", () => {
   for (const size of [1, 3, 5]) {
     const G = R.newRound({ round: 1 + R.LEVELS.indexOf(L), size, bare: true }), dry = (x, y) => !G.water.has(x + y * G.w), H = (x, y) => dry(x, y) ? (G.high[y] || [])[x] : null, three = [0, 1, 2], tight = [];
     for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const z = H(x, y), stair = [E, W].some(d => H(x + d[0], y) > z && H(x - d[0], y) < z); if (dry(x, y) && !stair && !three.some(a => three.some(b => three.every(i => three.every(j => H(x - a + i, y - b + j) === z))))) tight.push([x, y, z].join()); }

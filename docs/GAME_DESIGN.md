@@ -188,7 +188,7 @@ A boss needs 3 to 5 good squashes instead of one.
 
 **World 3 as built:** 3-1 The Crossing (a river with two bridges, Twins), 3-2 **The Bend**, 3-3 The Lifts (lifts up to the high ground), 3-4 **Up and Down**, 3-5 Stepping Stones (two rivers to fill in, Mimics), 3-6 **The Island**, 3-7 **The Zigzag**, 3-8 **The Canals**, 3-9 Two Boards (36 × 22 squares, with long bridges over the low land), 3-10 The Bridge Keeper. Every beast here is tougher, as in the table of section 4. Twins never get more than 4 squares apart.
 
-**Room to push:** every height except the stairs needs at least 3 × 3 squares of room, because blocks are hard to push around on a strip of 2 **[You]**. All new levels follow this. Nine older ones still have narrower spots: The Hills, The Nest, The Bridge, The Great Pit, The Ladder, The Crossing, The Lifts, Two Boards and The Bridge Keeper.
+**Room to push:** every height except the stairs needs at least 3 × 3 squares of room, because blocks are hard to push around on a strip of 2 **[You]**. All 30 levels follow this, on every board size, and a test checks it.
 
 Each level has a hand-made layout of cliffs, ramps and bridges. Loose blocks and beasts are placed anew each time, so you learn the land but can't learn a level by heart. After placing them, the game checks that every beast can be reached.
 

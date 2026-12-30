@@ -45,4 +45,4 @@ Everything is in `index.html`: first the rules, then the game on screen. The des
 - `node tools/publish.js "What changed"` raises the release number, commits, pushes, and waits until the website really has it.
 - `node tools/publish.js --check` tells you if this folder, GitHub and the website differ.
 
-Open pages look for a new release when they are opened, when you come back to them, and every 5 minutes outside a round. An idle first screen updates by itself; otherwise a yellow button appears. If the messages between devices change, also raise `GROUP_VER` in `index.html`.
+Open pages look for a new release when they are opened, when you come back to them, and every 5 minutes outside a round. An idle first screen updates by itself; otherwise a yellow button appears. If the messages between devices or the maps of levels change, also raise `GROUP_VER` in `index.html`.
