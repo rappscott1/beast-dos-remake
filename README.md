@@ -1,6 +1,6 @@
 # Block the Beast
 
-A remake of the 1984 DOS game Beast, with height. You have no weapon. You have blocks: push them into the H-shaped beasts and squash them against something. Now with ramps, bridges, ledges, and up to 5 players together. There are 3 worlds with 5 levels and a boss each, and 6 heroes.
+A remake of the 1984 DOS game Beast, with height. You have no weapon. You have blocks: push them into the H-shaped beasts and squash them against something. Now with ramps, bridges, ledges, and up to 5 players together. There are 3 worlds with 10 levels each, the last one a boss, and 6 heroes.
 
 ## Play
 

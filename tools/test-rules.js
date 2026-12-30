@@ -83,7 +83,7 @@ test("an enraged Big H smashes loose blocks and is dizzy after a solid one", () 
 const team = (level, slots) => R.newRound({ bare: true, level, slots });
 const put = (p, x, y, z) => { p.x = x; p.y = y; p.z = z; p.from = [x, y, z]; };
 test("more players, more beasts, and everybody starts on a free square", () => {
-  const all = [0, 1, 2, 3, 4], one = R.newRound({ seed: 3, round: 2 }), five = R.newRound({ seed: 3, round: 2, slots: all }); assert.equal(one.total, 7); assert.equal(five.total, 10); for (const slots of [[0], [0, 1, 2], all]) assert.equal(R.newRound({ seed: 3, slots }).total, 3); /* the first level stays small */ assert.equal(new Set(five.heroes.map(p => pos(p).join())).size, 5);
+  const all = [0, 1, 2, 3, 4], round = 1 + R.LEVELS.findIndex(l => l.name === "The Hills"), one = R.newRound({ seed: 3, round }), five = R.newRound({ seed: 3, round, slots: all }); assert.equal(one.total, 7); assert.equal(five.total, 10); for (const slots of [[0], [0, 1, 2], all]) assert.equal(R.newRound({ seed: 3, slots }).total, 3); /* the first level stays small */ assert.equal(new Set(five.heroes.map(p => pos(p).join())).size, 5);
 });
 test("a block hops a friend on top, never squashes them", () => {
   const G = team(flat(["000000"]), [0, 1]), f = G.heroes[1], b = R.addBlock(G, 1, 0, 0); put(f, 2, 0, 0); press(G, E); assert.deepEqual(pos(b), [2, 0, 0]); assert.deepEqual(pos(f), [2, 0, 1]); press(G, E); assert.deepEqual(pos(f), [3, 0, 1], "and rides along"); assert.equal(f.hearts, 3);
@@ -116,7 +116,7 @@ test("a friend who steps away in time isn't hit", () => {
 });
 const same = (H, C) => { const row = G => JSON.stringify([G.heroes.map(p => [p.slot, ...pos(p), p.hearts, p.down]), G.beasts.map(b => [b.id, ...pos(b), b.kind, b.lives]).sort((a, b) => a[0] - b[0]), G.high.join(), G.coins, G.heroes.map(p => [p.kind, p.most, p.up.weight, p.up.feet]), G.blocks.filter(b => !b.solid).map(b => [b.id, ...pos(b)]).sort((a, b) => a[0] - b[0])]); const inn = (A, B) => A.planks.every(q => q.t < 1 || B.planks.some(o => o.x === q.x && o.y === q.y && o.z === q.z && String(o.up) === String(q.up) && (o.what || 0) === (q.what || 0))); return row(H) === row(C) && inn(H, C) && inn(C, H); }; // a plank that's about to go may be gone on one side
 function online(seed, secs, lag, loss) { // one host, four friends, and a line that is slow and loses messages
-  let k = seed; const dice = () => (k = (k * 48271) % 2147483647) / 2147483647, slots = [0, 1, 2, 3, 4], round = 1 + seed % 15, kinds = Object.keys(R.HEROES), crew = Object.fromEntries(slots.map(j => [j, { kind: kinds[(j + seed) % 6], up: { feet: j, weight: j % 3 } }])), H = R.newRound({ seed, slots, round, crew }), air = []; for (const p of H.heroes) p.far = p.slot > 0;
+  let k = seed; const dice = () => (k = (k * 48271) % 2147483647) / 2147483647, slots = [0, 1, 2, 3, 4], round = 1 + seed % R.LEVELS.length, kinds = Object.keys(R.HEROES), crew = Object.fromEntries(slots.map(j => [j, { kind: kinds[(j + seed) % 6], up: { feet: j, weight: j % 3 } }])), H = R.newRound({ seed, slots, round, crew }), air = []; for (const p of H.heroes) p.far = p.slot > 0;
   const friends = [1, 2, 3, 4].map(me => R.joinRound({ me, round, crew, size: 5 })), dirs = slots.map(() => null); let now = 0, seq = 0, most = 0; const send = go => { if (dice() > loss) air.push([now + lag * (0.5 + dice()), go]); };
   for (let i = 0; i < secs * 60; i++) {
     now += DT; const calm = i > (secs - 3) * 60; if (i % 12 === 0) slots.forEach(j => { dirs[j] = calm || dice() < 0.2 ? null : R.DIRS[Math.floor(dice() * 4)]; }); if (calm) for (const b of H.beasts) b.dizzy = 9;
@@ -132,7 +132,7 @@ function online(seed, secs, lag, loss) { // one host, four friends, and a line t
 }
 test("five devices on a slow line that loses messages end up with the same game", () => {
   let steps = 0, big = 0, ended = 0;
-  for (let seed = 1; seed <= 24; seed++) { if (seed % parts !== part - 1) continue; const { H, friends, most } = online(seed, 25, seed % 2 ? 0.05 : 0.15, 0.15); big = Math.max(big, most); if (H.over) { ended++; continue; } for (const C of friends) { assert.equal(C.acts.length, 0, "steps without an answer"); assert.ok(same(H, C), "seed " + seed + ", friend " + C.me); steps += C.hero.got; } }
+  for (let seed = 1; seed <= 30; seed++) { if (seed % parts !== part - 1) continue; const { H, friends, most } = online(seed, 25, seed % 2 ? 0.05 : 0.15, 0.15); big = Math.max(big, most); if (H.over) { ended++; continue; } for (const C of friends) { assert.equal(C.acts.length, 0, "steps without an answer"); assert.ok(same(H, C), "seed " + seed + ", friend " + C.me); steps += C.hero.got; } }
   console.log(`  online: ${steps} steps by friends, ${ended} games ended early, biggest message ${big} bytes`); assert.ok(steps > 500 / parts);
 });
 
@@ -270,18 +270,22 @@ for (let round = 1; round <= R.LEVELS.length; round++) for (const size of [1, 2,
   for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const q = [x, y, G.high[y][x]]; if (!R.voxel(G, ...q) && !G.water.has(x + y * G.w) && !(all.has(q.join()) && back.has(q.join()))) miss.push(q.join()); }
   assert.deepEqual(miss, []);
 });
-test("the Stone Steps, the Slide and the Dig Site have room to push on every height", () => {
-  for (const name of ["The Stone Steps", "The Slide", "The Dig Site"]) for (const size of [1, 3, 5]) {
-    const G = R.newRound({ round: 1 + R.LEVELS.findIndex(l => l.name === name), size, bare: true }), H = (x, y) => (G.high[y] || [])[x], three = [0, 1, 2], tight = [];
-    for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const z = H(x, y), stair = [E, W].some(d => H(x + d[0], y) > z && H(x - d[0], y) < z); if (!stair && !three.some(a => three.some(b => three.every(i => three.every(j => H(x - a + i, y - b + j) === z))))) tight.push([x, y, z].join()); }
-    assert.deepEqual(tight, [], name); // every square is part of a flat piece of 3 x 3. Only the stairs are narrower
+test("every world has 10 levels with a boss at the end, and every level has a name, a tune and a tip of its own", () => {
+  assert.equal(R.LEVELS.length, R.WORLDS.length * R.PER); R.LEVELS.forEach((l, i) => { assert.ok(l.song && l.tip, l.name); assert.equal(["capital", "ladder", "keeper"].some(k => l[k]), i % R.PER === R.PER - 1, l.name); }); for (const k of ["name", "tip"]) assert.equal(new Set(R.LEVELS.map(l => l[k])).size, R.LEVELS.length);
+});
+const TIGHT = ["The Hills", "The Nest", "The Bridge", "The Great Pit", "The Ladder", "The Crossing", "The Lifts", "Two Boards", "The Bridge Keeper"]; // older levels with narrow places
+for (const L of R.LEVELS.filter(l => !TIGHT.includes(l.name))) test(L.name + " has room to push on every height", () => {
+  for (const size of [1, 3, 5]) {
+    const G = R.newRound({ round: 1 + R.LEVELS.indexOf(L), size, bare: true }), dry = (x, y) => !G.water.has(x + y * G.w), H = (x, y) => dry(x, y) ? (G.high[y] || [])[x] : null, three = [0, 1, 2], tight = [];
+    for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const z = H(x, y), stair = [E, W].some(d => H(x + d[0], y) > z && H(x - d[0], y) < z); if (dry(x, y) && !stair && !three.some(a => three.some(b => three.every(i => three.every(j => H(x - a + i, y - b + j) === z))))) tight.push([x, y, z].join()); }
+    assert.deepEqual(tight, []); // every square is part of a flat piece of 3 x 3. Only the stairs are narrower
   }
 });
-test("300 rounds of wild play never break the world", () => {
+test("600 rounds of wild play never break the world", () => {
   let squashed = 0, lost = 0, rages = 0;
-  for (let seed = 1; seed <= 300; seed++) {
+  for (let seed = 1; seed <= 600; seed++) {
     if (seed % parts !== part - 1) continue;
-    const kinds = Object.keys(R.HEROES), G = R.newRound({ seed, round: 1 + seed % 15, crew: { 0: { kind: kinds[seed % 6], up: { arms: seed % 4, feet: seed % 6, shock: seed % 4, skin: seed % 3 } } } }), loose = G.blocks.filter(b => !b.solid).length; assert.ok(loose > 50); let dir = E, k = seed;
+    const kinds = Object.keys(R.HEROES), G = R.newRound({ seed, round: 1 + seed % R.LEVELS.length, crew: { 0: { kind: kinds[seed % 6], up: { arms: seed % 4, feet: seed % 6, shock: seed % 4, skin: seed % 3 } } } }), loose = G.blocks.filter(b => !b.solid).length; assert.ok(loose > 50); let dir = E, k = seed;
     for (let i = 0; i < 60 * 60 && !G.over; i++) {
       if (i % 9 === 0) { k = (k * 1103515245 + 12345) % 2147483648; dir = R.DIRS[(k >> 16) % 4]; } G.hero.hearts = Math.max(G.hero.hearts, seed % 3 ? 1 : 3);
       R.step(G, { dir, pull: (k >> 20) % 3 === 0, skill: (k >> 22) % 5 === 0 }, DT);

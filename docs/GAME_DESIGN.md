@@ -16,7 +16,7 @@ Beasts shaped like the letter H are after you. You have no weapon. You have bloc
 - More heroes and more beasts. Most beasts look like an H, and old skills are mixed with new ones **[You]**
 - Levels start out very hard, and get easier with the upgrades you buy **[You]**
 - Looks like the studio's other games: ink lines, flat colours, cream paper **[You]**
-- 5 worlds with 5 levels each. The last level of each world is a boss. A level takes 3 to 5 minutes
+- 5 worlds with 10 levels each **[You]**. The last level of each world is a boss. A level takes 3 to 5 minutes
 
 ### Rules for later decisions
 
@@ -127,7 +127,7 @@ Everybody pushes and pulls the same way. Each hero has one **button skill** with
 | **Mason** | **New Block:** puts a loose block in front of you | Pulls two blocks at once | Beat world 2 |
 | **Firework Maker** | **Rocket:** pushes a row from far away, as hard as you do | Explosive blocks don't hurt you | Beat world 3 |
 
-*Built: Scout (ready again after 6 s), Smith (12 s), Carpenter (14 s), Climber (8 s) and Bell Ringer (14 s) and Mason (10 s).* The Climber and the Bell Ringer open when you beat 1-5, the Mason when you beat 2-5. At most 6 made blocks are on the board at once. Friends may choose the same hero, because not everybody has all six yet.
+*Built: Scout (ready again after 6 s), Smith (12 s), Carpenter (14 s), Climber (8 s) and Bell Ringer (14 s) and Mason (10 s).* The Climber and the Bell Ringer open when you beat 1-10, the Mason when you beat 2-10. At most 6 made blocks are on the board at once. Friends may choose the same hero, because not everybody has all six yet.
 
 **Good together:** the Bell Ringer calls a crowd under a bridge and the Mason drops a block on it. The Smith makes an anvil for the Scout. The Carpenter lays a ramp and everybody sends blocks down it.
 
@@ -138,13 +138,13 @@ Two thirds of the beasts on a board are common ones. Special beasts each change 
 | Beast | From | Old or new | What it does | Weak spot |
 |---|---|---|---|---|
 | **Beast** | 1-1 | 1984 | Walks towards you. Uses ramps and bridges | Any squash |
-| **Big H** | 1-2 | 1984, rage is new | Slow and tough. Becomes enraged | Solid blocks, cliffs, the edge and drops |
-| **Egg** | 1-3 | 1984 | Hatches after 25 s. Can be pushed, or squashed | Be quick |
-| **Hatchling** | 1-3 | 1984 | Pushes blocks, and squashes heroes and other beasts with them | It beats its own friends |
+| **Big H** | 1-3 | 1984, rage is new | Slow and tough. Becomes enraged | Solid blocks, cliffs, the edge and drops |
+| **Egg** | 1-6 | 1984 | Hatches after 25 s. Can be pushed, or squashed | Be quick |
+| **Hatchling** | 1-6 | 1984 | Pushes blocks, and squashes heroes and other beasts with them | It beats its own friends |
 | **Hopper** | 2-1 | New | Jumps up and down one level | Dizzy for a moment after each landing |
-| **Digger** | 2-3 | New | Tunnels under one block and comes up behind it | Can't dig under solid blocks. Moving earth shows its path |
+| **Digger** | 2-6 | New | Tunnels under one block and comes up behind it | Can't dig under solid blocks. Moving earth shows its path |
 | **Twins** | 3-1 | New | Two on a rope. If one is beaten, it's back after 5 s | Beat both in time. Good for two friends |
-| **Mimic** | 3-3 | New | Looks like a loose block until you touch it | It blinks, and its shadow is wrong |
+| **Mimic** | 3-5 | New | Looks like a loose block until you touch it | It blinks, and its shadow is wrong |
 | **Mother** | 4-1 | New | Lays an egg every 15 s and stays away from you | Corner her |
 | **Lifter** | 4-3 | New | Carries a block over its head and throws it | Squash it while it aims: it drops the block on itself |
 
@@ -180,17 +180,21 @@ A boss needs 3 to 5 good squashes instead of one.
 | 4. **The Nest** | Cracked floors, eggs everywhere | A race against the clock |
 | 5. **The Print Shop** | Explosive blocks, everything mixed | The machine where the H's come from |
 
-**World 1 as built:** 1-1 The Old Field (3 beasts, starts flat, then rises), 1-2 The Hills (Big H), 1-3 The Nest (eggs and hatchlings), 1-4 The Bridge, 1-5 Capital H.
+**Ten levels in a world [You]:** a new beast or a new kind of land comes only every few levels. In between are levels with another layout for what you already know. Levels in bold are such layouts, added when worlds grew from 5 to 10 levels.
 
-**World 2 as built:** 2-1 The Stone Steps (Hoppers, land up to 3 high), 2-2 The Slide (smooth stone), 2-3 The Dig Site (Diggers), 2-4 The Great Pit (36 × 22 squares, the first level larger than the screen), 2-5 The Ladder. In 2-1, 2-2 and 2-3 every height except the stairs has at least 3 × 3 squares of room, because blocks are hard to push around on a strip of 2.
+**World 1 as built:** 1-1 The Old Field (3 beasts, starts flat, then rises), 1-2 **Two Hills**, 1-3 The Hills (Big H), 1-4 **The Long Ridge**, 1-5 **The Hollow** (you start on high ground around a low field), 1-6 The Nest (eggs and hatchlings), 1-7 **Egg Corner**, 1-8 The Bridge, 1-9 **The Dry Canal**, 1-10 Capital H.
 
-**World 3 as built:** 3-1 The Crossing (a river with two bridges, Twins), 3-2 The Lifts (lifts up to the high ground), 3-3 Stepping Stones (two rivers to fill in, Mimics), 3-4 Two Boards (36 × 22 squares, with long bridges over the low land), 3-5 The Bridge Keeper. Every beast here is tougher, as in the table of section 4. Twins never get more than 4 squares apart.
+**World 2 as built:** 2-1 The Stone Steps (Hoppers, land up to 3 high), 2-2 **The Terraces**, 2-3 The Slide (smooth stone), 2-4 **The Crossroads**, 2-5 **The Long Drop**, 2-6 The Dig Site (Diggers), 2-7 **The Molehills**, 2-8 **The Old Mine**, 2-9 The Great Pit (36 × 22 squares, the first level larger than the screen), 2-10 The Ladder.
+
+**World 3 as built:** 3-1 The Crossing (a river with two bridges, Twins), 3-2 **The Bend**, 3-3 The Lifts (lifts up to the high ground), 3-4 **Up and Down**, 3-5 Stepping Stones (two rivers to fill in, Mimics), 3-6 **The Island**, 3-7 **The Zigzag**, 3-8 **The Canals**, 3-9 Two Boards (36 × 22 squares, with long bridges over the low land), 3-10 The Bridge Keeper. Every beast here is tougher, as in the table of section 4. Twins never get more than 4 squares apart.
+
+**Room to push:** every height except the stairs needs at least 3 × 3 squares of room, because blocks are hard to push around on a strip of 2 **[You]**. All new levels follow this. Nine older ones still have narrower spots: The Hills, The Nest, The Bridge, The Great Pit, The Ladder, The Crossing, The Lifts, Two Boards and The Bridge Keeper.
 
 Each level has a hand-made layout of cliffs, ramps and bridges. Loose blocks and beasts are placed anew each time, so you learn the land but can't learn a level by heart. After placing them, the game checks that every beast can be reached.
 
 ### Big and dark levels [You]
 
-Big levels are built (2-4, and every level in a group of two or more). Dark levels come with world 4.
+Big levels are built (2-9, 3-9, and every level in a group of two or more). Dark levels come with world 4.
 
 - **Big levels** are larger than the screen. The screen follows you, and you explore to find all the beasts.
 - **Dark levels:** you only see a small circle around you. Lamps stand around the level. Walk up to one to light it, and that part of the level stays bright.
@@ -207,7 +211,7 @@ Big levels are built (2-4, and every level in a group of two or more). Dark leve
 
 - Every beast you squash pays coins: 1 for a common one, 3 for a special one. You keep them when you lose.
 - Two beasts with one push pay double, and three pay triple. So good play pays more than long play.
-- The first win of a level pays 20 coins more. Replaying a level you have beaten pays half.
+- The first win of a level pays 10 coins more (20 when worlds had 5 levels, so a whole world still pays the same). Replaying a level you have beaten pays half.
 
 ### The store
 
@@ -244,7 +248,7 @@ Tries a decent solo player needs for a new level, buying upgrades along the way:
 | 2 | 3 to 5 | Nearly impossible |
 | 3 to 5 | 4 to 7 | Hopeless in practice |
 
-That makes roughly 5 to 8 hours for the whole game. This is an estimate, and the bot has to confirm it.
+That was roughly 5 to 8 hours for the whole game with 5 levels in a world, so with 10 it is more like 10 to 16. This is an estimate, and the bot has to confirm it.
 
 **How we check it:** as in *Survival as a Monster*, a bot plays hundreds of rounds with different upgrades. For each level we want it to lose at least 4 in 5 rounds with the upgrades you'd have on arrival, and to win at least 4 in 5 with those from one world later.
 
@@ -264,7 +268,7 @@ Rooms work as in the other two games: **Start a group** gives a 2-digit code, fr
 | 4 | 220% | 36 × 22 |
 | 5 | 250% | 40 × 24 |
 
-- **All beasts are there from the start.** The first numbers were higher (215% for three players), but that was too crowded **[You]**. A level can take off more with `extra`: on 1-2 three players now meet 9 beasts, not 15.
+- **All beasts are there from the start.** The first numbers were higher (215% for three players), but that was too crowded **[You]**. A level can take off more with `extra`: on The Hills (1-3) three players now meet 9 beasts, not 15.
 - **Level 1-1 is the exception [You]:** always 3 beasts on the small board, also for a group, so new players can get the hang of the game.
 - **The board grows with the group.** Five heroes on a small board would run out of blocks and get in each other's way. The middle of the level stays the same, and more land is opened around it.
 - **Blocks grow with the board:** about 1 square in 4 has a loose block.
@@ -309,7 +313,7 @@ Hold a key and you keep walking. A key pressed just before the end of a step cou
 - **No gore:** a squashed beast goes flat like paper, turns into a loose letter "H" and flutters away.
 - **Big squashes** shake the screen a little, and a triple one stamps "HHH!" across it.
 - **Sound:** made in the browser without sound files, as in the other games. The first level begins with the PC speaker beeps of 1984, and the band joins in when the cliff rises.
-- **Music (built):** our own fast chip tunes in the spirit of Super Hexagon, with the pulse waves, racing chords and noise drums of an old handheld, plus a deep kick and an echo from side to side. Six tunes: menu, field (1-1, 1-3, 2-2), hills (1-2, 1-4, 2-4), quarry (2-1, 2-3), river (3-1, 3-2, 3-4) and boss (1-5, 2-5, 3-5). Every try starts at another strong part. An enraged beast adds hats and higher notes, the last beast makes it 6% faster, and a hit or a pause makes it sound as if it came from another room. New worlds get their own tune in `SONGS`.
+- **Music (built):** our own fast chip tunes in the spirit of Super Hexagon, with the pulse waves, racing chords and noise drums of an old handheld, plus a deep kick and an echo from side to side. Six tunes: menu, field, hills, quarry, river and boss. Each level names its own tune (`song`), and neighbours mostly differ. Every try starts at another strong part. An enraged beast adds hats and higher notes, the last beast makes it 6% faster, and a hit or a pause makes it sound as if it came from another room. New worlds get their own tune in `SONGS`.
 
 ## 12. Technology
 
@@ -337,9 +341,10 @@ The tests play five devices over a pretend line that is slow and loses messages,
 1. **One board:** push, pull, Beast, Big H, squash. *Built, together with step 2.* Is it fun already?
 2. **Height:** cliffs, ramps, drops, bridges, and the view from the concept drawing. *Built: `index.html`.*
 3. **Five players on one board,** with pushes in order. *Built, with bigger boards for groups and a screen that follows you.*
-4. **World 1:** 5 levels, 3 heroes, rage, eggs and Capital H. *Built.*
+4. **World 1:** 5 levels at first, 3 heroes, rage, eggs and Capital H. *Built.*
 5. **Coins, the store and the bot.** *Built, with six upgrades.* World 1 still needs tuning by real players. The bot won 9, 3, 5, 1 and 3 rounds in levels 1 to 5 without upgrades (of 16, in level 5 of 9), and 15, 12, 11, 11 and 8 with 1 more Weight, 3 more Hearts and 3 Quick Feet. That was before cliffs and the edge counted as solid, so it's easier now: with those upgrades the bot won all 16 rounds of 1-5.
 6. **Worlds 2 to 5,** one at a time, with their beasts, heroes and boss. *World 2 is built,* with the first big level. It isn't tuned yet and is too easy in places: with 1 more Weight, 3 more Hearts and 3 Quick Feet the bot won 12, 14, 10 and 11 of 16 rounds on 2-1 to 2-4. On 2-5 it nearly always ran out of its 4 minutes. To try next: quicker beasts (a level's `quick` at 0.6, which no level uses yet) brought 2-1 and 2-3 down to 7 wins, and on 2-2 it took 4 Hoppers and 4 Big H's as well to get to 6. *World 3 is built* too, and is much harder: with 1 more Weight, 3 more Hearts and 3 Quick Feet the bot won 2, 2, 1 and 9 of 16 rounds on 3-1, 3-3, 3-4 and 3-5, and with 2 more Weight, 5 Hearts and 5 Quick Feet 9, 4 and 5 on 3-1, 3-2 and 3-3 (3-2 after it lost 1 Beast and 1 Hopper). The boss is easier than the levels before it. The bot doesn't use lifts or the Mason, so people may do better. Dark levels come with world 4.
+   *Then the three worlds grew to 10 levels each.* The level numbers in steps 5 and 6 above are the old ones, with 5 levels in a world. A short bot check (up to 9 rounds a level) put the new levels close to their neighbours; only 1-9 was far too hard and got fewer beasts. World 2 is still the easy one, and world 3 the hard one.
 7. **Music.** *Built.* Touch controls and publishing are *built*: the game is at https://rappscott1.github.io/beast-dos-remake/.
 
 After step 5 there is a complete small game to play with friends. That is the moment to decide what to change.
