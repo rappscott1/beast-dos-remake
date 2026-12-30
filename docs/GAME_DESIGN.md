@@ -73,7 +73,11 @@ The world is a grid of squares. Each square has a height from 0 to 3 (3 since wo
 
 We look from the front and above, so W is always straight up and every push follows a key. A turned (isometric) view shows more depth, but its diagonal squares fit badly with WASD.
 
-- Higher ground has a lighter or darker shade, a thick outline and a visible cliff side.
+- The higher the ground, the lighter it is.
+- A cliff has one row of stones for each level, so you can count how deep it is. A light rim runs along every edge you can fall off, and cliffs and blocks throw shadows.
+- At an edge, a white arrow means you can jump down and a red cross means it's too deep.
+- Blocks are a little smaller than their square, so the ground shows around them. On a ramp they tilt with it, and arrows on a ramp point up.
+- One level is drawn 25 dots high and one square 38 dots deep, so "higher" and "further back" look different.
 - Land mostly rises away from you, so cliffs rarely hide anything.
 - If something does get hidden, its outline shows through.
 - A shadow on the ground shows where a falling block will land.
@@ -178,7 +182,7 @@ A boss needs 3 to 5 good squashes instead of one.
 
 **World 1 as built:** 1-1 The Old Field (3 beasts, starts flat, then rises), 1-2 The Hills (Big H), 1-3 The Nest (eggs and hatchlings), 1-4 The Bridge, 1-5 Capital H.
 
-**World 2 as built:** 2-1 The Stone Steps (Hoppers, land up to 3 high), 2-2 The Slide (smooth stone), 2-3 The Dig Site (Diggers), 2-4 The Great Pit (36 × 22 squares, the first level larger than the screen), 2-5 The Ladder.
+**World 2 as built:** 2-1 The Stone Steps (Hoppers, land up to 3 high), 2-2 The Slide (smooth stone), 2-3 The Dig Site (Diggers), 2-4 The Great Pit (36 × 22 squares, the first level larger than the screen), 2-5 The Ladder. In 2-1 and 2-3 every height has at least 3 × 3 squares of room, because blocks are hard to push around on a strip of 2.
 
 **World 3 as built:** 3-1 The Crossing (a river with two bridges, Twins), 3-2 The Lifts (lifts up to the high ground), 3-3 Stepping Stones (two rivers to fill in, Mimics), 3-4 Two Boards (36 × 22 squares, with long bridges over the low land), 3-5 The Bridge Keeper. Every beast here is tougher, as in the table of section 4. Twins never get more than 4 squares apart.
 

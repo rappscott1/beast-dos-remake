@@ -158,9 +158,9 @@ const LEVELS = [{ // like 1984. After the first squash the land rises
   start: [11, 13]
 }, { // ---- world 2: The Quarry. Land up to 3 high, and smooth stone (slick: from x, y to x, y) on which a pushed block slides on
   name: "The Stone Steps", extra: 0.7, beasts: { beast: 5, big: 1, hopper: 2 },
-  land: rows([3, "333333332222222233333333"], [2, "1".repeat(24)], [2, "111111000000000000111111"], [3, FLAT], [2, "000000000122221000000000"], [3, FLAT]),
-  ramps: [[11, 3, N], [8, 1, W], [15, 1, E], [11, 5, N], [3, 7, N], [20, 7, N], [8, 10, E], [9, 10, E], [15, 11, W], [14, 11, W]], bridges: [],
-  solids: [[1, 1], [22, 1], [13, 1], [5, 4], [17, 4], [0, 5], [23, 6], [8, 6], [15, 6], [5, 9], [18, 9], [12, 8], [2, 11], [21, 11], [7, 13], [16, 13], [11, 13]],
+  land: rows([3, "333333332222222233333333"], [3, "1".repeat(24)], [1, "111111000000000000111111"], [2, FLAT], [3, "000000000122221000000000"], [3, FLAT]),
+  ramps: [[11, 3, N], [8, 1, W], [15, 1, E], [11, 6, N], [3, 7, N], [20, 7, N], [8, 9, E], [9, 9, E], [15, 11, W], [14, 11, W]], bridges: [],
+  solids: [[1, 1], [22, 1], [13, 1], [5, 4], [17, 4], [0, 5], [23, 6], [8, 6], [15, 6], [5, 9], [18, 9], [12, 7], [2, 11], [21, 11], [7, 13], [16, 13], [11, 13]],
   start: [12, 14]
 }, {
   name: "The Slide", beasts: { beast: 6, big: 2, hopper: 2 },
@@ -170,8 +170,8 @@ const LEVELS = [{ // like 1984. After the first squash the land rises
   start: [11, 14]
 }, {
   name: "The Dig Site", beasts: { beast: 6, big: 1, hopper: 1, digger: 3 },
-  land: rows([4, "332222221111111122222233"], [3, "1".repeat(24)], [1, "111100000011110000001111"], [2, "111100000022220000001111"], [1, "111100000011110000001111"], [4, "1".repeat(24)]),
-  ramps: [[2, 1, W], [21, 1, E], [8, 2, W], [15, 2, E], [3, 4, N], [20, 4, N], [11, 7, S], [12, 10, N], [4, 8, W], [19, 8, E], [6, 10, S], [17, 10, S], [9, 7, E], [14, 7, W]], bridges: [],
+  land: rows([4, "333222221111111122222333"], [3, "1".repeat(24)], [1, "111100000011110000001111"], [3, "111100000022220000001111"], [1, "111100000011110000001111"], [3, "1".repeat(24)]),
+  ramps: [[3, 1, W], [20, 1, E], [8, 2, W], [15, 2, E], [4, 4, N], [19, 4, N], [11, 7, S], [12, 11, N], [4, 8, W], [19, 8, E], [6, 11, S], [17, 11, S], [9, 7, E], [14, 7, W]], bridges: [],
   solids: [[5, 0], [18, 0], [11, 1], [12, 3], [0, 3], [23, 3], [6, 5], [17, 5], [1, 7], [22, 7], [6, 8], [17, 8], [2, 11], [21, 11], [9, 12], [14, 12], [5, 13], [18, 13]],
   start: [11, 13]
 }, { // larger than the screen
@@ -745,12 +745,12 @@ const stamp = (p, x, y) => g.drawImage(p, x - p.w / 2, y - p.h / 2, p.w, p.h);
 const dot = (x, y, w = 3, h = 4.5) => { g.fillStyle = INK; g.fillRect(x - w / 2, y - h / 2, w, h); };
 
 /* ---- 2c. WHERE THINGS ARE ON SCREEN: seen from the front and above, so W is always straight up ---- */
-const T = 50, D = 38, Z = 31, OX = 40, OY = 136;
+const T = 50, D = 38, Z = 25, OX = 40, OY = 136;
 const X = x => OX + x * T, Y = (y, z) => OY + y * D - z * Z;
 const where = e => Rules.place(G, e);
 const cam = { x: 0, y: 0, of: null, moves: false }; // the camera follows you when the board is larger than the screen. Everything on the board is drawn in board places, shifted by this
 function follow(dt) {
-  if (cam.of !== G) { let top = 1e9; G.high.forEach((r, y) => r.forEach(z => { top = Math.min(top, Y(y, z)); })); cam.right = G.w * T + 2 * OX - VW; cam.low = OY + G.h * D - 706; cam.top = top - 58; if (cam.top >= cam.low) cam.top = cam.low; else cam.top -= Z; cam.moves = cam.right > 0 || cam.top < cam.low; }
+  if (cam.of !== G) { let top = 1e9; G.high.forEach((r, y) => r.forEach(z => { top = Math.min(top, Y(y, z)); })); cam.right = G.w * T + 2 * OX - VW; cam.low = OY + G.h * D - 706; cam.top = Math.min(cam.low, top - 58 - Z); if (cam.right <= 0 && cam.low - cam.top <= Z) cam.top = cam.low -= 5; /* nearly fits: then it stands still */ cam.moves = cam.right > 0 || cam.top < cam.low; }
   const [x, y, z] = where(G.hero), a = Math.max(0, Math.min(cam.right, X(x) + T / 2 - VW / 2)), b = Math.max(cam.top, Math.min(cam.low, Y(y, z) - 385)), u = cam.of === G ? 1 - Math.exp(-dt * 6) : 1; cam.of = G; cam.x += (a - cam.x) * u; cam.y += (b - cam.y) * u;
 }
 const seen = (x, y, more = 0) => x > cam.x - 60 - more && x < cam.x + VW + 60 + more && y > cam.y - 60 && y < cam.y + VH + 60 + more; // is this place on the screen?
@@ -797,41 +797,59 @@ function drawHero(o) {
   if (kind === "mason") { pencil([[-9, -34], [-10, -39], [0, -43], [10, -39], [9, -34]], { close: true, fill: "#fffaf0", w: 2.2, seed: 46, amp: 0.6 }); pencil([[-7, -14], [7, -14], [5, -7], [-5, -7]], { close: true, fill: "#8d6a45", w: 2, seed: 49, amp: 0.4 }); if (!pull) { const y = -11 - l * 0.6; pencil([[13, y + 2], [15, y - 5]], { w: 3, col: "#8a6a45", seed: 47 }); pencil([[10, y - 6], [21, y - 7], [17, y - 18]], { close: true, fill: "#9aa3ad", w: 2, seed: 48, amp: 0.4 }); } } // a paper hat, an apron and a trowel
   if (dir !== 3) for (const x of dir === 0 ? [-3, 3] : [0, 5]) dot(x * s, -31, 2.3, 3.8);
 }
-function cube(top, front, seed, bolts) { // the middle of the picture is the middle of the front edge of the top
-  const a = T / 2 - 1.5; pencil([[-a, 0], [a, 0], [a, Z - 1], [-a, Z - 1]], { close: true, fill: front, seed, w: 2.4, amp: 1 }); pencil([[-a, -D + 1], [a, -D + 1], [a, 0], [-a, 0]], { close: true, fill: top, seed: seed + 1, w: 2.4, amp: 1 });
-  if (bolts) for (const m of [-1, 1]) for (const y of [7, Z - 8]) { g.fillStyle = INK; g.beginPath(); g.arc(m * (a - 7), y, 2, 0, 6.3); g.fill(); }
+const IN = 0.4; // blocks are a little smaller than their square, so you see the ground around each one
+function cube(top, front, seed, bolts, sx = 0, sy = 0) { // 0, 0 is the middle of its square on the ground. sx, sy: how the ramp under it slopes
+  const P = (m, n, h) => [m * T, n * D - (m * sx + n * sy + h) * Z];
+  pencil([P(-IN, IN, 1), P(IN, IN, 1), P(IN, IN, 0), P(-IN, IN, 0)], { close: true, fill: front, seed, w: 2.4, amp: 0.8 });
+  pencil([P(-IN, -IN, 1), P(IN, -IN, 1), P(IN, IN, 1), P(-IN, IN, 1)], { close: true, fill: top, seed: seed + 1, w: 2.4, amp: 0.8 });
+  if (bolts) for (const m of [-1, 1]) { g.fillStyle = INK; g.beginPath(); g.arc(...P(m * (IN - 0.13), IN, 0.5), 2.3, 0, 6.3); g.fill(); }
 }
-const blockPic = b => b.iron > 0 && (b.iron > 2 || Math.floor(time * 6) % 2) ? picture("iron", 60, 90, () => cube("#a9b4c2", "#7d8997", 75, true)) : b.solid ? picture("solid" + b.id % 3, 60, 90, () => cube("#f3cf62", "#d6a83a", 60 + b.id % 3 * 9, true)) : picture("loose" + b.id % 5, 60, 90, () => cube("#8fbf6a", "#6f9c4f", 90 + b.id % 5 * 9));
+function drawBlock(e, x, y, z) {
+  const on = q => Rules.rampAt(G, ...q), a = on(e.from || [e.x, e.y, e.z]), b = on([e.x, e.y, e.z]), u = e.mt > 0 ? 1 - e.mt / e.md : 1, sx = (a ? a.up[0] * (1 - u) : 0) + (b ? b.up[0] * u : 0), sy = (a ? a.up[1] * (1 - u) : 0) + (b ? b.up[1] * u : 0);
+  const iron = e.iron > 0 && (e.iron > 2 || Math.floor(time * 6) % 2), look = iron ? ["#b6c1cf", "#74808e"] : e.solid ? ["#fbd55e", "#c08f22"] : ["#86c95a", "#4f8636"], n = e.id % 5, px = X(x + 0.5), py = Y(y + 0.52, z), draw = () => cube(...look, 60 + n * 9, e.solid || iron, sx, sy);
+  if (Rules.holds(G, e.x, e.y, e.z)) { g.fillStyle = DARK; g.beginPath(); [[IN, 0.15 - IN], [IN + 0.17, 0.32 - IN], [IN + 0.17, IN + 0.1], [0.15 - IN, IN + 0.1], [-IN, IN]].forEach(([m, n], i) => g[i ? "lineTo" : "moveTo"](px + m * T, py + n * D - (m * sx + n * sy) * Z)); g.fill(); }
+  if (sx || sy) { g.save(); g.translate(px, py); draw(); g.restore(); } else stamp(picture(`block${iron ? "iron" : e.solid ? "solid" : "loose"}${n}`, 60, 100, draw), px, py);
+}
 
 /* ---- 2e. THE LAND: one picture for each row, so things can stand behind and in front of it ---- */
-const GRASS = [["#dfe3b4", "#d6dba7"], ["#cbd894", "#c2d088"], ["#b5ca78", "#abc16c"]], SIDE = ["#c9a77c", "#c39a6c", "#b58a5c", "#a67c50"];
-GRASS.push(["#a0b862", "#96ae58"]); const STONE = [["#e9dfcb", "#e1d6c0"], ["#d6ccba", "#cdc2af"], ["#c1b9ad", "#b8afa2"], ["#aca59c", "#a39c92"]], ROCK = ["#b9a88f", "#a8967c", "#95846c", "#82725c"];
-const MEADOW = [["#c9dcb4", "#bfd4a8"], ["#b3d09c", "#a9c791"], ["#9cc287", "#92b97d"], ["#88b275", "#7ea86c"]], CLAY = ["#c98f6d", "#c08562", "#b27955", "#a36d4a"];
-const worldOf = round => Math.floor(((round || 1) - 1) / Rules.PER), rocky = () => worldOf(G.round) === 1, wetland = () => worldOf(G.round) === 2, sides = () => rocky() ? ROCK : wetland() ? CLAY : SIDE;
+const tones = { field: ["#a3b85f", "#c3d17f", "#dde3a6", "#f3f2cf"], stone: ["#b5a893", "#cec2ad", "#e5dbc8", "#f9f4e8"], meadow: ["#86ab75", "#aac993", "#cce0b4", "#ecf4d8"] }; // the higher, the lighter
+const walls = { field: ["#80603f", "#97734c", "#ad875b"], stone: ["#6b5d4b", "#85755f", "#9e8d74"], meadow: ["#7d4c33", "#99614a", "#b3795a"] };
+const worldOf = round => Math.floor(((round || 1) - 1) / Rules.PER), landOf = () => ["field", "stone", "meadow"][worldOf(G.round)] || "field";
+const flat = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, DARK = "rgba(45,38,50,.30)", LIP = "rgba(255,253,240,.85)";
 function landRow(y) {
-  const GRASS_ = rocky() ? STONE : wetland() ? MEADOW : GRASS, SIDE_ = sides();
-  const { w, h } = G, H = (x, q) => q >= h ? -0.6 : G.lift.has(x + q * w) ? G.lift.get(x + q * w).lo : G.high[q][x], q = G.L.sand, gully = x => q && !H(x, y) && x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3];
+  const { w, h } = G, H = (x, q) => q >= h ? -0.6 : G.lift.has(x + q * w) ? G.lift.get(x + q * w).lo : G.high[q][x], tone = tones[landOf()], wall = walls[landOf()], s = G.L.sand;
+  const gully = x => s && !H(x, y) && x >= s[0] && x <= s[2] && y >= s[1] && y <= s[3];
   for (let x = 0; x < w; x++) {
-    const z = H(x, y), low = H(x, y + 1); g.fillStyle = gully(x) ? "#e3cfa4" : GRASS_[z][(x + y) % 2]; g.fillRect(X(x) - 0.5, Y(y, z) - 0.5, T + 1, D + 1);
-    const k = x + y * w, river = G.water.has(k); if (river) { const s = Y(y, z + WET); g.fillStyle = "#7fb9d6"; g.fillRect(X(x) - 0.5, s - 0.5, T + 1, D + WET * Z + 1); if (rnd(x * 7 + y * 3) > -0.1) { const q = X(x) + 12 + rnd(x + y * 5) * 12, r = s + 20 + rnd(x * 3 + y) * 12; pencil([[q, r], [q + 7, r - 4], [q + 14, r], [q + 21, r - 4]], { w: 2, col: "#a9d5e8", seed: x }); } }
-    if (G.filled.includes(k)) { g.fillStyle = "#d3b98a"; g.fillRect(X(x) - 0.5, Y(y, z) - 0.5, T + 1, D + 1); for (const m of [0, 1, 2]) ring(X(x) + 12 + m * 13, Y(y, z) + 13 + (m % 2) * 12, 5, { fill: "#b99c6c", w: 1.8, seed: x + m, amp: 0.8 }); } // a block that fell in
-    const slick = G.slick.has(k); if (slick) { g.fillStyle = (x + y) % 2 ? "#bcd6e2" : "#c8dfe9"; g.fillRect(X(x) - 0.5, Y(y, z) - 0.5, T + 1, D + 1); pencil([[X(x) + 12, Y(y, z) + 27], [X(x) + 26, Y(y, z) + 9]], { w: 2.6, col: "#eef7fb", seed: x }); pencil([[X(x) + 25, Y(y, z) + 28], [X(x) + 34, Y(y, z) + 16]], { w: 2, col: "#eef7fb", seed: x + 1 }); }
-    if (low < z) { g.fillStyle = SIDE_[z]; g.fillRect(X(x) - 0.5, Y(y + 1, z), T + 1, (z - low) * Z); const q = X(x) + 10 + (rnd(x * 9 + y) + 0.5) * 20, r = Y(y + 1, z) + 9 + (rnd(x + 5) + 0.5) * 6; if (z - low >= 1) pencil([[q, r], [q + 11, r + 1]], { w: 1.6, col: "#8a6a45", seed: x }); }
-    if (rocky()) { if (!slick && rnd(x * 37 + y * 91) > 0.2) { const q = X(x) + 14 + (rnd(x + y * 7) + 0.5) * 18, r = Y(y, z) + 20; if (rnd(x * 5 + y) > 0) pencil([[q, r], [q + 7, r + 4], [q + 11, r + 1], [q + 17, r + 6]], { w: 1.5, col: "#978b7a", seed: x }); else pencil([[q, r + 5], [q + 3, r], [q + 9, r], [q + 11, r + 5]], { close: true, fill: "#b3a897", w: 1.5, col: "#978b7a", seed: x }); } } // cracks and pebbles
-    else if (!gully(x) && !river && !G.filled.includes(k) && !G.lift.has(k) && rnd(x * 37 + y * 91) > 0.26) { const q = X(x) + 25, r = Y(y, z) + 24; for (const m of [-1, 0, 1]) pencil([[q + m * 4, r], [q + m * 6, r - 7]], { w: 1.6, col: wetland() ? "#6f9c5c" : "#8fa860", seed: m + x }); }
+    const z = H(x, y), low = H(x, y + 1), k = x + y * w, a = X(x), t = Y(y, z), river = G.water.has(k);
+    flat(gully(x) ? "#cdb383" : tone[z], a - 0.5, t - 0.5, T + 1, D + 1); if ((x + y) % 2) flat("rgba(60,50,30,.055)", a, t, T, D);
+    if (river) { const q = Y(y, z + WET); flat("#6aa9cc", a - 0.5, q - 0.5, T + 1, D + WET * Z + 1); }
+    if (G.filled.includes(k)) { flat("#d3b98a", a - 0.5, t - 0.5, T + 1, D + 1); for (const m of [0, 1, 2]) ring(a + 12 + m * 13, t + 13 + (m % 2) * 12, 5, { fill: "#b99c6c", w: 1.8, seed: x + m, amp: 0.8 }); }
+    if (G.slick.has(k)) { flat("#c4dfeb", a - 0.5, t - 0.5, T + 1, D + 1); pencil([[a + 12, t + 27], [a + 26, t + 9]], { w: 2.6, col: "#f4fbff", seed: x }); }
+    if (!river) { // shadows: the light comes from the top left. Two levels throw a shadow twice as long
+      const up = y ? H(x, y - 1) - z : 0, le = x ? H(x - 1, y) - z : 0; if (G.bridge.get(k) > z) flat(DARK, a, t, T, D);
+      if (up > 0) flat(DARK, a, t, T, 7 * up); if (le > 0 && !G.ramp.has(k)) { g.fillStyle = DARK; const n = 11 * le, m = up > 0 ? 7 * up : 0, q = y && H(x - 1, y - 1) > z ? 0 : n * 0.7; g.beginPath(); g.moveTo(a, t + m); g.lineTo(a + n - (m ? 0 : q), t + m); g.lineTo(a + n, t + Math.max(m, q)); g.lineTo(a + n, t + D); g.lineTo(a, t + D); g.fill(); }
+    }
+    if (low < z) { // one row of stones for each level: count the rows and you know how deep it is
+      for (let q = z; q > low; q--) { const n = Math.min(1, q - low), r = Y(y + 1, q); flat(wall[Math.max(0, q - 1)] || wall[0], a - 0.5, r, T + 1, n * Z); if (n < 1) continue; flat("rgba(255,240,210,.22)", a, r + 2, T, 4); const c = a + (q % 2 ? 0.5 : 0.16) * T, e = q % 2 ? null : a + 0.72 * T; for (const j of [c, e]) if (j) pencil([[j, r + 4], [j, r + Z - 2]], { w: 1.8, col: "rgba(40,25,15,.55)", seed: x + q, amp: 0.6 }); }
+    }
   }
   for (let x = 0; x < w; x++) {
-    const z = H(x, y), low = H(x, y + 1); if (low < z) { pencil([[X(x), Y(y + 1, z)], [X(x + 1), Y(y + 1, z)]], { w: 2.6, seed: x + y * 17, amp: 0.8 }); pencil([[X(x), Y(y + 1, low)], [X(x + 1), Y(y + 1, low)]], { w: 2.2, seed: x + y * 19, amp: 0.8 }); }
-    const top = z + (G.water.has(x + y * w) ? WET : 0); if (!y || H(x, y - 1) !== z) pencil([[X(x), Y(y, top)], [X(x + 1), Y(y, top)]], { w: 2.4, seed: x + y * 23, amp: 0.8 });
-    if (x && H(x - 1, y) !== z) { const t = Math.max(z, H(x - 1, y)), b = Math.min(z, H(x - 1, y)); pencil([[X(x), Y(y, t)], [X(x), Y(y + 1, t)], [X(x), Y(y + 1, b)]], { w: 2.4, seed: x + y * 29, amp: 0.8 }); }
+    const z = H(x, y), low = H(x, y + 1), k = x + y * w, a = X(x), b = X(x + 1), t = Y(y, z), river = G.water.has(k), ramp = G.ramp.get(k), n = y ? H(x, y - 1) : -1, le = x ? H(x - 1, y) : z, ri = x < w - 1 ? H(x + 1, y) : z;
+    if (!river && !ramp) { if (low < z) flat(LIP, a, t + D - 5, T, 4); if (n < z) flat(LIP, a, t + 1, T, 3); if (le < z) flat(LIP, a + 1, t, 4, D); if (ri < z) flat(LIP, b - 5, t, 4, D); } // a light rim wherever you can fall off, on every side
+    if (low < z) { pencil([[a, Y(y + 1, z)], [b, Y(y + 1, z)]], { w: 3.2, seed: x + y * 17, amp: 0.7 }); for (let q = z - 1; q > low; q--) pencil([[a, Y(y + 1, q)], [b, Y(y + 1, q)]], { w: 2.4, seed: x + q, amp: 0.7 }); pencil([[a, Y(y + 1, low)], [b, Y(y + 1, low)]], { w: 2.2, seed: x + y * 19, amp: 0.7 }); }
+    const top = z + (river ? WET : 0); if (!y || n !== z) pencil([[a, Y(y, top)], [b, Y(y, top)]], { w: n < z ? 3.2 : 2.2, seed: x + y * 23, amp: 0.7 });
+    if (x && le !== z) { const hi = Math.max(z, le), lo = Math.min(z, le); pencil([[a, Y(y, hi)], [a, Y(y + 1, hi)], [a, Y(y + 1, lo)]], { w: 3.2, seed: x + y * 29, amp: 0.7 }); }
   }
   pencil([[X(0), Y(y, H(0, y))], [X(0), Y(y + 1, H(0, y))]], { w: 2.6, seed: y + 400 }); pencil([[X(w), Y(y, H(w - 1, y))], [X(w), Y(y + 1, H(w - 1, y))]], { w: 2.6, seed: y + 430 });
   for (const [k, r] of G.ramp) if (!r.plank && Math.floor(k / w) === y) drawRamp(k % w, y, r);
 }
-function drawRamp(x, y, r) {
-    const k = x + y * G.w, a = X(x), b = X(x + 1), l = r.lo, sand = { close: true, fill: "#e8cc98", w: 2.4, amp: 0.8, seed: 500 + k }, plank = { w: 1.6, col: "#8a6a45", seed: 501 + k };
-    if (r.up[1]) { pencil([[a, Y(y + 1, l)], [b, Y(y + 1, l)], [b, Y(y, l + 1)], [a, Y(y, l + 1)]], sand); for (const q of [0.25, 0.5, 0.75]) pencil([[a + 3, Y(y + 1 - q, l + q)], [b - 3, Y(y + 1 - q, l + q)]], plank); }
-    else { const za = l + (r.up[0] < 0 ? 1 : 0), zb = l + (r.up[0] > 0 ? 1 : 0); pencil([[a, Y(y + 1, za)], [b, Y(y + 1, zb)], [r.up[0] < 0 ? a : b, Y(y + 1, l)]], { ...sand, fill: sides()[Math.min(3, l + 1)] }); pencil([[a, Y(y, za)], [b, Y(y, zb)], [b, Y(y + 1, zb)], [a, Y(y + 1, za)]], sand); for (const q of [0.25, 0.5, 0.75]) pencil([[a + T * q, Y(y, za + (zb - za) * q)], [a + T * q, Y(y + 1, za + (zb - za) * q)]], plank); }
+function drawRamp(x, y, r) { // dark at the bottom, light at the top, with arrows that point up
+  const k = x + y * G.w, l = r.lo, [ux, uy] = r.up, P = (u, v) => [X(x + u), Y(y + v, l + (ux ? (ux > 0 ? u : 1 - u) : uy > 0 ? v : 1 - v))], wall = walls[landOf()][Math.min(2, l)];
+  if (uy > 0) pencil([[X(x), Y(y + 1, l + 1)], [X(x + 1), Y(y + 1, l + 1)], [X(x + 1), Y(y + 1, l)], [X(x), Y(y + 1, l)]], { close: true, fill: wall, seed: 500 + k });
+  if (ux) pencil([P(0, 1), P(1, 1), [X(ux < 0 ? x : x + 1), Y(y + 1, l)]], { close: true, fill: wall, w: 2.4, amp: 0.8, seed: 500 + k });
+  const N = 4; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N, q = t => ux ? (ux > 0 ? t : 1 - t) : uy > 0 ? t : 1 - t, c = ["#cf9f57", "#dcb06a", "#e8c280", "#f3d599"][i], s = ux ? [P(q(a), 0), P(q(b), 0), P(q(b), 1), P(q(a), 1)] : [P(0, q(a)), P(1, q(a)), P(1, q(b)), P(0, q(b))]; g.beginPath(); s.forEach((p, j) => j ? g.lineTo(...p) : g.moveTo(...p)); g.fillStyle = c; g.fill(); }
+  for (const m of [0.3, 0.7]) { const e = 0.13, f = t => ux ? (ux > 0 ? t : 1 - t) : uy > 0 ? t : 1 - t; pencil(ux ? [P(f(m - e), 0.24), P(f(m + e), 0.5), P(f(m - e), 0.76)] : [P(0.24, f(m - e)), P(0.5, f(m + e)), P(0.76, f(m - e))], { w: 3.4, col: "#8a5a24", seed: 501 + k, amp: 0.5 }); }
+  pencil([P(0, 0), P(1, 0), P(1, 1), P(0, 1)], { close: true, w: 2.6, amp: 0.8, seed: 502 + k });
 }
 function drawBridge(x, y, z) { // the floor only: you can walk underneath
   const a = X(x), b = X(x + 1); pencil([[a, Y(y + 1, z)], [b, Y(y + 1, z)], [b, Y(y + 1, z) + 7], [a, Y(y + 1, z) + 7]], { close: true, fill: "#8d6a45", seed: 600 + x, amp: 0.8 });
@@ -881,17 +899,17 @@ function aside(e) {
   const all = e.down ? [e] : G.heroes.filter(p => !p.down && p.x === e.x && p.y === e.y && p.z === e.z), goal = (all.indexOf(e) - (all.length - 1) / 2) * Math.min(20, 34 / Math.max(1, all.length - 1)); return asides[e.slot] += (goal - asides[e.slot]) * 0.2;
 }
 function drawThing(e, x, y, z) {
+  if (e.pop > 0) { const k = 1 - e.pop / 0.3, a = X(x) + T / 2, b = Y(y + 0.52, z); g.save(); g.translate(a, b); g.scale(k, k); g.translate(-a, -b); drawBlock(e, x, y, z); g.restore(); return; }
   if (e.bell) { g.save(); g.translate(X(x) + T / 2, Y(y + 0.74, z)); if (e.t < 1.2 && Math.floor(time * 7) % 2) g.globalAlpha *= 0.4; for (const k of [0, 0.5]) { const u = (time * 1.4 + k) % 1; g.strokeStyle = `rgba(214,168,58,${(1 - u) * 0.8})`; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -8, 14 + u * 46, 8 + u * 28, 0, 0, 6.3); g.stroke(); } drawBell(Math.sin(time * 16) * 0.4); g.restore(); return; }
   if (e.kind === "ladder") return drawLadder(e, x, y, z);
   if (e.hid) { // nearly a block, but it blinks, and its shadow is that of an H
-    const a = X(x) + T / 2, b = Y(y + 1, z + 1), u = (time + e.id * 0.7) % 2.8; g.fillStyle = "rgba(59,56,54,.3)"; for (const m of [0, 1]) g.fillRect(a + 23, b + 3 + m * 17, 15, 7); g.fillRect(a + 27, b + 9, 6, 12);
-    stamp(picture("loose" + e.id % 5, 60, 90, () => cube("#8fbf6a", "#6f9c4f", 90 + e.id % 5 * 9)), a, b); if (u < 0.45) for (const m of [-1, 1]) { g.fillStyle = PAPER; g.beginPath(); g.ellipse(a + m * 8, b + 14, 5, 5 * Math.sin(u / 0.45 * 3.14), 0, 0, 6.3); g.fill(); dot(a + m * 8, b + 14, 2.6, 3.4 * Math.sin(u / 0.45 * 3.14)); } return;
+    const a = X(x) + T / 2, b = Y(y + 0.92, z + 0.55), u = (time + e.id * 0.7) % 2.8; g.fillStyle = DARK; for (const m of [0, 1]) g.fillRect(a + 19, b - 6 + m * 14, 16, 7); g.fillRect(a + 24, b, 6, 10);
+    drawBlock(e, x, y, z); if (u < 0.45) for (const m of [-1, 1]) { g.fillStyle = PAPER; g.beginPath(); g.ellipse(a + m * 8, b, 5, 5 * Math.sin(u / 0.45 * 3.14), 0, 0, 6.3); g.fill(); dot(a + m * 8, b, 2.6, 3.4 * Math.sin(u / 0.45 * 3.14)); } return;
   }
   if (e.under) { const a = X(x) + T / 2, b = Y(y + 0.74, z), k = Math.floor(time * 9); pencil([[a - 20, b + 3], [a - 13, b - 8 + rnd(k) * 4], [a - 4, b - 13 + rnd(k + 1) * 5], [a + 6, b - 11 + rnd(k + 2) * 5], [a + 14, b - 7], [a + 20, b + 3]], { close: true, fill: "#a5835a", w: 2.4, seed: k }); for (const m of [-1, 1]) dot(a + m * 16 + rnd(k + m) * 8, b - 15 + rnd(k + m * 3) * 8, 4, 4); return; } // moving earth
   if (e.block) {
-    if (e.pop > 0) { const k = 1 - e.pop / 0.3; g.save(); g.translate(X(x) + T / 2, Y(y + 1, z)); g.scale(k, k); stamp(blockPic(e), 0, -Z); g.restore(); return; }
-    if (e.fell || !Rules.holds(G, e.x, e.y, e.z)) { let f = e.z; while (f > 0 && !Rules.holds(G, e.x, e.y, f)) f--; g.fillStyle = "rgba(59,56,54,.28)"; g.fillRect(X(x) + 5, Y(y, f) + 4, T - 10, D - 8); }
-    stamp(blockPic(e), X(x) + T / 2, Y(y + 1, z + 1)); return;
+    if (e.fell || !Rules.holds(G, e.x, e.y, e.z)) { let f = e.z; while (f > 0 && !Rules.holds(G, e.x, e.y, f)) f--; g.fillStyle = "rgba(59,56,54,.35)"; g.fillRect(X(x) + 5, Y(y, f) + 4, T - 10, D - 8); }
+    drawBlock(e, x, y, z); return;
   }
   const wind = e.rage > 0 && !e.dash || e.kind === "egg" && shaky(e) ? rnd(Math.floor(time * 30)) * 6 : 0, big = e.wide ? 2.6 : 1, sx = X(x) + (e.wide ? T : T / 2) + wind + (e.hero ? aside(e) : 0), sy = Y(y + 0.74, z); const ghost = e.hero && !e.down && e.safe > 0 && G.over !== "lost" && Math.floor(time * (e.safe < 1 ? 14 : 7)) % 2;
   if (ghost) g.globalAlpha *= 0.35; stamp(figure(e), sx, sy - 30); if (ghost) g.globalAlpha /= 0.35;
@@ -902,6 +920,14 @@ function drawThing(e, x, y, z) {
   if (e.back > 0) { g.strokeStyle = LOOK.twin.fill; g.lineWidth = 6; g.beginPath(); g.arc(sx, sy - 62, 11, -1.57, -1.57 + 6.283 * e.back / Rules.TUNE.back); g.stroke(); write(Math.ceil(e.back), sx, sy - 57, 15, { bold: true }); } // until the other one is back
 }
 let landIs = "", landFill = 0;
+function drawDrops() { // at an edge: a white arrow = you can jump down here, a red cross = too deep
+  const p = G.hero; if (p.down || p.mt > 0 || G.over) return;
+  for (const d of Rules.DIRS) {
+    const n = Rules.next(G, p.x, p.y, p.z, d, true); if (!n || Rules.holds(G, ...n) || Rules.voxel(G, ...n)) continue; let f = n[2]; while (f > 0 && !Rules.holds(G, n[0], n[1], f)) f--;
+    const to = Rules.walk(G, p.x, p.y, p.z, d, Rules.HEROES[p.kind].jump), a = X(n[0]) + T / 2, b = Y(n[1] + 0.5, f), lines = to ? [[[a, b - 12], [a, b + 8]], [[a - 8, b], [a, b + 9], [a + 8, b]]] : [[[a - 9, b - 8], [a + 9, b + 8]], [[a + 9, b - 8], [a - 9, b + 8]]];
+    for (const [col, w] of [[INK, 9], [to ? "#fff" : "#f0523f", 4.5]]) for (const l of lines) pencil(l, { w, col, amp: 0, seed: 3 });
+  }
+}
 function drawWorld() {
   const is = G.L.name + G.w + G.rose; if (is !== landIs || G.filled.length < landFill) { landIs = is; landFill = G.filled.length; for (const k of [...pictures.keys()]) if (/^(land|deck)/.test(k)) pictures.delete(k); }
   for (; landFill < G.filled.length; landFill++) { const y = Math.floor(G.filled[landFill] / G.w); for (const q of [y - 1, y, y + 1]) pictures.delete("land" + q); }
@@ -1160,11 +1186,11 @@ function panel(title, sub, main, go) {
 }
 function draw() {
   g.setTransform(scale, 0, 0, scale, 0, 0); if (cam.of !== G) follow(0); g.fillStyle = "#efe6d2"; g.fillRect(0, 0, VW, VH); buttons = []; if (state === "group") return drawGroup(); if (state === "camp") return drawCamp();
-  g.save(); if (shake > 0) g.translate(rnd(time * 91) * shake * 26, rnd(time * 77) * shake * 26); g.translate(-cam.x, -cam.y); drawWorld(); drawBits(); g.restore(); if (state !== "title") drawEdge();
+  g.save(); if (shake > 0) g.translate(rnd(time * 91) * shake * 26, rnd(time * 77) * shake * 26); g.translate(-cam.x, -cam.y); drawWorld(); if (state !== "title") drawDrops(); drawBits(); g.restore(); if (state !== "title") drawEdge();
   if (state === "title") {
     g.fillStyle = "rgba(239,230,210,.86)"; g.fillRect(0, 0, VW, VH); write("BLOCK THE BEAST", VW / 2, 185, 84, { bold: true }); write("You have no weapon. You have blocks.", VW / 2, 240, 25, { col: SOFT });
     ["hatch", "beast", "big", "capital"].forEach((kind, i) => { g.save(); g.translate([640, 730, 840, 1010][i], 400 + Math.sin(time * 5 + i) * 3); g.scale(1.9, 1.9); drawH(LOOK[kind]); g.restore(); });
-    g.save(); g.translate(330, 400); g.scale(1.9, 1.9); drawHero({ leg: Math.floor(time * 6) % 2 ? 1 : -1, dir: 1 }); g.restore(); g.save(); g.translate(450, 341); g.scale(1.9, 1.9); cube("#8fbf6a", "#6f9c4f", 90); g.restore();
+    g.save(); g.translate(330, 400); g.scale(1.9, 1.9); drawHero({ leg: Math.floor(time * 6) % 2 ? 1 : -1, dir: 1 }); g.restore(); g.save(); g.translate(450, 390); g.scale(1.9, 1.9); cube("#86c95a", "#4f8636", 90); g.restore();
     button("PLAY", VW / 2 - 190, 500, 300, 84, () => { level = 1; goCamp("title"); }, 36); button("WITH FRIENDS", VW / 2 + 190, 500, 340, 84, () => { state = "group"; groupMsg = ""; typed = ""; }, 32); write(touch ? "Left thumb: walk and push     PULL: pull the block behind you     Yellow button: your skill" : "WASD or arrows: walk and push     Hold Space: pull a block     E: your skill", VW / 2, 600, 20);
     write("P: pause     R: start the round again     M: sound     N: music", VW / 2, 636, 17, { col: SOFT }); musicButton(110, VH - 44);
     if (fresh.newer) drawUpdate(VW / 2, 62); else { button(fresh.busy ? "..." : "REFRESH", VW - 84, 40, 136, 46, () => refresh(), 18); write(`Version ${RELEASE}`, VW - 164, 46, 15, { col: SOFT, align: "right" }); if (fresh.sayT > 0) write(fresh.say, VW / 2, 90, 21, { bold: true, col: RED }); } return;
@@ -1185,7 +1211,7 @@ function draw() {
 const again = round => net ? hostRound(round) : begin(round);
 
 /* ---- 2i2. NEW RELEASES: the page asks the website if there is a newer one, and never interrupts a round (the same way as in Survival) ---- */
-const RELEASE = 8; // tools/publish.js raises this by itself: don't change it by hand
+const RELEASE = 9; // tools/publish.js raises this by itself: don't change it by hand
 const fresh = { newer: 0, busy: false, say: "", sayT: 0, wait: 0, touched: -1e9 }; // newer = the release we could update to, wait = seconds until the next look
 const note = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* private window */ } } };
 async function lookForNew() { // "no-cache" = always ask the website. If nothing changed it answers with a few bytes; if it did, the new page is stored, ready for the reload

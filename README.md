@@ -25,6 +25,7 @@ A remake of the 1984 DOS game Beast, with height. You have no weapon. You have b
 - **Twins (pink):** two on a rope. If you squash one, it's back after 5 seconds, so squash the other one quickly. **Mimic:** looks like a green block until you touch it, but it blinks.
 - **The Bridge Keeper (the third boss):** stands under the bridges. Drop blocks on it, and get off the red squares when it shakes.
 - **Water:** nobody can cross it, but a block you push in fills its square. **Lifts** carry everything that stands on them.
+- **Cliffs:** one row of stones for each level. At an edge, a white arrow means you can jump down and a red cross means it's too deep.
 - **Smooth stone:** a block you push onto it slides on.
 - **Heroes:** the Scout dashes past beasts, the Smith makes a block solid for 10 seconds, the Carpenter builds a ramp or a bridge. Beat world 1 for the Climber, who climbs with a rope, and the Bell Ringer, whose bell calls the beasts. Beat world 2 for the Mason, who makes new blocks.
 - **Coins** buy Weight, Hearts, speed and more. You keep them when you lose. Two beasts with one push pay double.
