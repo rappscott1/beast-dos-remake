@@ -287,6 +287,7 @@ Hold a key and you keep walking. A key pressed just before the end of a step cou
 - **No gore:** a squashed beast goes flat like paper, turns into a loose letter "H" and flutters away.
 - **Big squashes** shake the screen a little, and a triple one stamps "HHH!" across it.
 - **Sound:** made in the browser without sound files, as in the other games. The first level begins with the PC speaker beeps of 1984, and the band joins in when the cliff rises.
+- **Music (built):** our own fast chip tunes in the spirit of Super Hexagon, with the pulse waves, racing chords and noise drums of an old handheld, plus a deep kick and an echo from side to side. Four tunes: menu, field (1-1, 1-3), hills (1-2, 1-4) and boss (1-5). Every try starts at another strong part. An enraged beast adds hats and higher notes, the last beast makes it 6% faster, and a hit or a pause makes it sound as if it came from another room. New worlds get their own tune in `SONGS`.
 
 ## 12. Technology
 
@@ -317,7 +318,7 @@ The tests play five devices over a pretend line that is slow and loses messages,
 4. **World 1:** 5 levels, 3 heroes, rage, eggs and Capital H. *Built.*
 5. **Coins, the store and the bot.** *Built, with three upgrades.* World 1 still needs tuning by real players. The bot won 9, 3, 5, 1 and 3 rounds in levels 1 to 5 without upgrades (of 16, in level 5 of 9), and 15, 12, 11, 11 and 8 with 1 more Weight, 3 more Hearts and 3 Quick Feet.
 6. **Worlds 2 to 5,** one at a time, with their beasts, heroes and boss. The following screen and the first big level come with world 2, dark levels with world 4.
-7. **Music.** Touch controls and publishing are *built*: the game is at https://rappscott1.github.io/beast-dos-remake/.
+7. **Music.** *Built.* Touch controls and publishing are *built*: the game is at https://rappscott1.github.io/beast-dos-remake/.
 
 After step 5 there is a complete small game to play with friends. That is the moment to decide what to change.
 

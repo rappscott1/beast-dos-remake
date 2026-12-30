@@ -664,10 +664,10 @@ const spot = (x, y, z) => [X(x) + T / 2, Y(y + 0.6, z)];
 function puff(x, y, n, col, fast = 90) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = fast * (0.4 + Math.random()); bits.push({ k: "dot", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - 30, t: 0.5, life: 0.5, col, r: 2 + Math.random() * 3 }); } }
 function tell(key, text, secs = 6) { if (told.has(key)) return; told.add(key); hint = { text, t: secs }; }
 let ac = null, muted = false; try { muted = localStorage.getItem("beast-remake-mute") === "1"; } catch { /* no saves here */ }
-function wakeSound() { try { ac = ac || new AudioContext(); if (ac.state === "suspended") ac.resume(); } catch { /* no sound here */ } }
+function wakeSound() { try { ac = ac || new AudioContext(); if (ac.state !== "running") ac.resume(); } catch { /* no sound here */ } }
 function beep(f0, f1, t, type = "square", vol = 0.05, delay = 0) { // the PC speaker of 1984, more or less
   if (!ac || muted) return; const o = ac.createOscillator(), v = ac.createGain(), at = ac.currentTime + delay; o.type = type; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), at + t);
-  v.gain.setValueAtTime(vol, at); v.gain.exponentialRampToValueAtTime(0.0001, at + t); o.connect(v).connect(ac.destination); o.start(at); o.stop(at + t + 0.02);
+  v.gain.setValueAtTime(vol * 2, at); v.gain.exponentialRampToValueAtTime(0.0001, at + t); o.connect(v).connect(ac.destination); o.start(at); o.stop(at + t + 0.02);
 }
 const HAPPEN = {
   push: (x, y, z, n) => beep(110 + n * 12, 80, 0.06, "square", 0.025), pull: () => beep(80, 105, 0.06, "square", 0.025), bump: () => beep(70, 60, 0.04, "square", 0.02),
@@ -698,6 +698,87 @@ function drawBits() {
 }
 function moveBits(dt) { for (const b of bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += (b.k === "H" ? 75 : 260) * dt; } bits = bits.filter(b => b.t > 0); for (const b of G.blocks) if (b.pop > 0) b.pop -= dt; shake = Math.max(0, shake - dt); if (banner && (banner.t -= dt) <= 0) banner = null; if (hint && (hint.t -= dt) <= 0) hint = null; }
 
+/* ---- 2g2. MUSIC: our own chip tunes, played note by note without sound files ----
+   The voices are those of an old handheld (pulse waves, a rough 4-bit bass, noise drums), with what it never had: a deep kick, echo left and right, and a filter that opens.
+   Each row is one bar of 16 steps. A number is a note (0 = the home note, 12 = one octave up), "-" holds it, "." is silence.
+   chords: one for each bar. gallop: when the bass plays (x = low, o = an octave higher). play: the parts in order, 8 bars each ---- */
+const SONGS = {
+  menu: { bpm: 116, root: 110, soft: true, play: ["A", "B"], gallop: "x.....x...x.....",
+    A: { chords: [[-4, 0, 3, 7], [-2, 2, 5, 10], [0, 3, 7, 10], [3, 7, 10, 14]], tune: ["12 - - . 7 - - . 15 - - . 12 - 14 .", "14 - - . 10 - - . 17 - - . 14 - . .", "15 - - . 12 - - . 19 - 17 - 15 - 12 .", "14 - - - - - . . 10 - . . 7 - . ."] },
+    B: { chords: [[5, 8, 12, 15], [0, 3, 7, 10], [-4, 0, 3, 7], [-2, 2, 5, 10]], tune: ["20 - - . 17 - - . 12 - - . 15 - 17 .", "19 - - . 15 - - . 12 - . . 7 - . .", "15 - - . 12 - - . 19 - - . 20 - 19 .", "17 - - - - - . . 14 - . . 10 - . ."] } },
+  field: { bpm: 146, root: 146.83, play: ["A", "B", "calm", "build", "A", "B", "build"], gallop: "x.xox.xox.xox.xo",
+    A: { chords: [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]], tune: ["12 - . 12 - . 15 . 14 . 12 . 7 . 10 .", "12 - . 8 - . 12 . 15 - . 12 . 8 . 7", "10 - . 15 - . 19 . 17 . 15 . 14 . 10 .", "14 - . 10 - . 14 . 17 - - . 14 . 10 .",
+      "12 - . 12 - . 15 . 19 . 17 . 15 . 12 .", "20 - . 19 - . 15 . 12 - . 15 . 12 . 8", "19 - . 15 - . 10 . 15 . 17 . 19 . 22 .", "17 - - . 14 - - . 17 . 19 . 17 . 14 ."] },
+    B: { chords: [[5, 8, 12], [0, 3, 7], [-4, 0, 3], [7, 11, 14]], tune: ["20 - - - - . 17 . 20 - . 24 - . 20 .", "19 - - - - . 15 . 19 - . 15 . 12 . .", "20 . 19 . 15 . 12 . 15 . 12 . 8 . 12 .", "14 - - . 11 - - . 14 . 19 . 23 - - -"] } },
+  hills: { bpm: 152, root: 164.81, play: ["A", "B", "build", "A", "B", "calm", "build"], gallop: "x..xx.ox..xx.oxo",
+    A: { chords: [[0, 3, 7], [5, 9, 12], [-4, 0, 3], [-2, 2, 5]], tune: ["0 . 7 . 12 . 7 15 . 12 . 7 14 . 12 .", "5 . 9 . 12 . 9 17 . 12 . 9 14 . 12 .", "8 . 12 . 15 . 12 20 . 15 . 12 19 . 15 .", "10 . 14 . 17 . 14 22 . 17 . 14 19 . 17 .",
+      "12 . 7 . 12 . 15 19 . 15 . 12 14 . 15 .", "17 . 12 . 9 . 12 17 . 21 . 17 19 . 17 .", "20 . 15 . 12 . 15 20 . 24 . 20 22 . 20 .", "22 . 17 . 14 . 17 22 - - . 22 - . 19 ."] },
+    B: { chords: [[0, 3, 7], [7, 10, 14], [-4, 0, 3], [5, 8, 12]], tune: ["19 - - 15 - - 12 - 14 - 15 - 19 - . .", "22 - - 19 - - 14 - 17 - 19 - 22 - . .", "24 - - 20 - - 15 - 19 - 20 - 24 - . .", "24 - 22 - 20 - 17 - 20 - 17 - 14 - 12 ."] } },
+  boss: { bpm: 162, root: 130.81, play: ["A", "B", "A", "build", "B", "A", "calm", "build"], gallop: "xxoxxoxxoxxoxxox",
+    A: { chords: [[0, 3, 7], [1, 5, 8], [0, 3, 7], [7, 11, 14]], tune: ["0 0 12 0 . 0 13 . 12 0 . 0 10 . 7 .", "1 1 13 1 . 1 15 . 13 1 . 1 12 . 8 .", "0 0 12 0 . 0 15 . 19 0 . 0 18 . 15 .", "7 7 19 7 . 7 20 . 19 . 17 . 14 . 11 ."] },
+    B: { chords: [[-4, 0, 3], [-2, 2, 5], [0, 3, 7], [7, 11, 14]], tune: ["20 - - - 19 - 15 - 12 - - - 15 - 19 .", "22 - - - 20 - 17 - 14 - - - 17 - 22 .", "24 - - - 22 - 19 - 15 - 19 - 24 - 27 .", "26 - - - 23 - - - 19 - 23 - 26 - - ."] } }
+};
+const LEVELSONG = ["field", "hills", "field", "hills", "boss"], LOUD = 0.5; // LOUD = how loud the music is
+for (const s of Object.values(SONGS)) for (const p of [s.A, s.B]) p.tune = p.tune.map(r => { const t = r.split(" "); return t.map((n, i) => { if (n === "." || n === "-") return null; let k = i + 1; while (t[k] === "-") k++; return [+n, k - i]; }); }); // each note with its length in steps
+function makeBand(c) {
+  const wave = shape => { const N = 64, re = new Float32Array(33), im = new Float32Array(33); for (let k = 1; k < 33; k++) for (let i = 0; i < N; i++) { const v = shape(i / N) * 2 / N; re[k] += v * Math.cos(6.28319 * k * i / N); im[k] += v * Math.sin(6.28319 * k * i / N); } return c.createPeriodicWave(re, im, { disableNormalization: true }); }; // one turn of a wave, as the browser wants it
+  const knob = (v, to) => { const k = c.createGain(); k.gain.value = v; if (to) k.connect(to); return k; };
+  const out = knob(0, c.destination), press = c.createDynamicsCompressor(), tone = c.createBiquadFilter(); press.threshold.value = -12; press.ratio.value = 5; press.attack.value = 0.004; press.release.value = 0.12;
+  tone.type = "lowpass"; tone.frequency.value = 18000; tone.Q.value = 0.8; press.connect(tone).connect(out); const drums = knob(1, press), pump = knob(1, press); // everything but the drums dips at each kick
+  const pan = v => { const p = c.createStereoPanner(); p.pan.value = v; p.connect(pump); return p; }, left = pan(-0.8), right = pan(0.8), echo = knob(0.3), e1 = c.createDelay(1), e2 = c.createDelay(1), back = knob(0.4, e1); echo.connect(e1).connect(e2).connect(back); e1.connect(left); e2.connect(right); // the echo jumps from side to side
+  const len = Math.floor(c.sampleRate * 0.6), noise = c.createBuffer(1, len, c.sampleRate), d = noise.getChannelData(0); let bits = 1, v = 0; for (let i = 0; i < len; i++) { if (i % 3 === 0) { bits = bits >> 1 | ((bits ^ bits >> 1) & 1) << 14; v = bits & 1 ? 0.8 : -0.8; } d[i] = v; } // the way the old chips made noise
+  return { c, out, tone, press, drums, pump, left, right, echo, delays: [e1, e2], noise, thin: wave(u => u < 0.125 ? 1 : -0.14), pulse: wave(u => u < 0.25 ? 1 : -0.33), square: wave(u => u < 0.5 ? 0.8 : -0.8), rough: wave(u => Math.round((u < 0.5 ? u * 4 - 1 : 3 - u * 4) * 4) / 4 + (u < 0.25 ? 0.25 : -0.08)) };
+}
+function voice(B, wave, hz, t, len, vol, o = {}) { // o: to, cut (the filter, from and to), wide (two voices a little out of tune), run (notes it races through: the chord of an old chip), shiver, echo
+  const c = B.c, v = c.createGain(), end = t + len; let into = v; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + 0.004); v.gain.setValueAtTime(vol, t + 0.02); v.gain.linearRampToValueAtTime(vol * (o.keep ?? 0.55), t + len * 0.8); v.gain.linearRampToValueAtTime(0, end);
+  if (o.cut) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 3; f.frequency.setValueAtTime(o.cut[0], t); f.frequency.exponentialRampToValueAtTime(o.cut[1], end); f.connect(v); into = f; }
+  for (const cents of o.wide ? [-o.wide, o.wide] : [0]) {
+    const w = c.createOscillator(); w.setPeriodicWave(wave); w.detune.value = cents; w.frequency.setValueAtTime(hz, t); if (o.run) for (let i = 1, at = t + 0.02; at < end; i++, at += 0.02) w.frequency.setValueAtTime(hz * Math.pow(2, o.run[i % o.run.length] / 12), at);
+    if (o.shiver && len > 0.25) for (let at = t + 0.16, i = 0; at < end; at += 0.045, i++) w.detune.linearRampToValueAtTime(cents + (i % 2 ? 14 : -14), at);
+    w.connect(into); w.start(t); w.stop(end + 0.01);
+  }
+  v.connect(o.to || B.pump); if (o.echo) v.connect(B.echo);
+}
+function hiss(B, t, len, vol, cut, kind = "highpass") { const c = B.c, s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = B.noise; s.loop = true; f.type = kind; f.frequency.value = cut; v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0005, t + len); s.connect(f).connect(v).connect(B.drums); s.start(t, Math.random() * 0.3); s.stop(t + len); }
+function thump(B, t, f0, f1, len, vol) { const c = B.c, o = c.createOscillator(), v = c.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.45); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0005, t + len); o.connect(v).connect(B.drums); o.start(t); o.stop(t + len); }
+function kick(B, t, vol = 0.8) { thump(B, t, 210, 47, 0.24, vol); hiss(B, t, 0.012, 0.25, 3000); B.pump.gain.setValueAtTime(0.4, t); B.pump.gain.linearRampToValueAtTime(1, t + 0.17); }
+const snare = (B, t, vol) => { hiss(B, t, 0.15, vol, 1600); thump(B, t, 260, 150, 0.09, vol * 0.8); };
+function playStep(B, song, n, t, step, mood) { // mood.bare: just the beeper of 1984. mood.hot: a beast is enraged
+  const part = song.play[Math.floor(n / 128) % song.play.length], bar = Math.floor(n / 16) % 8, s = n % 16, P = song[part] || song.A, chord = P.chords[bar % 4], note = P.tune[bar % P.tune.length][s], hz = k => song.root * Math.pow(2, k / 12);
+  if (mood.bare) { if (note) voice(B, B.square, hz(note[0] + 12), t, step * note[1] * 0.85, 0.12, { keep: 1 }); else if (s % 4 === 0) voice(B, B.square, hz(chord[0]), t, step * 0.8, 0.07, { keep: 1 }); return; }
+  const drop = !song.soft && part.length === 1, build = part === "build", calm = part === "calm", lift = build ? (bar * 16 + s) / 127 : drop ? 0.7 : 0.25, roll = build && bar === 7;
+  // drums
+  if (song.soft ? s === 0 || s === 10 : drop ? s % 4 === 0 : build ? s % 4 === 0 && !(roll && s > 11) : s === 0) kick(B, t, song.soft ? 0.36 : 0.58);
+  if ((drop || song.soft) && s % 8 === 4) snare(B, t, song.soft ? 0.1 : 0.26); if (drop && bar % 4 === 3 && (s === 13 || s === 15)) snare(B, t, 0.16);
+  if (roll || build && bar > 3 && s % (bar > 5 ? 2 : 4) === 0) snare(B, t, 0.06 + lift * 0.13); if (drop && !bar && !s) hiss(B, t, 0.9, 0.2, 5000);
+  if (drop || build && bar > 1 || song.soft) { if (s % 4 === 2) hiss(B, t, 0.14, song.soft ? 0.09 : 0.3, 7000); else if (drop && (s % 2 || mood.hot)) hiss(B, t, mood.hot ? 0.09 : 0.05, mood.hot ? 0.3 : 0.14, 8500); }
+  // bass: a rough one you hear on a tablet, and a smooth deep one below it
+  const g = song.gallop[s]; if (g !== "." && !calm && !roll) { const f = hz(chord[0] - (g === "o" ? 12 : 24)), open = 500 + lift * 1800 + (mood.hot ? 1500 : 0); voice(B, B.rough, f, t, step * (song.soft ? 2.6 : 0.92), song.soft ? 0.2 : 0.23, { cut: [open, 260] }); }
+  if (calm && !s) voice(B, B.rough, hz(chord[0] - 24), t, step * 14, 0.2, { cut: [700, 260] });
+  // chords: one voice racing through the notes, on the off-beats
+  if (drop && (s === 3 || s === 6 || s === 11 || s === 14)) voice(B, B.pulse, hz(chord[0] + 12), t, step * 1.8, 0.19, { run: chord.map(k => k - chord[0]), cut: [7000, 2500], to: s % 2 ? B.left : B.right });
+  if ((calm || song.soft) && !s) chord.slice(0, 3).forEach((k, i) => voice(B, B.pulse, hz(k), t, step * 15.5, 0.045, { wide: 8, keep: 0.8, cut: [500, 1500], to: [B.left, B.pump, B.right][i] }));
+  // sparks: the chord up and down, left and right
+  if (build || calm || song.soft ? !(song.soft || calm) || s % 2 === 0 : bar > 3 || mood.hot) voice(B, B.thin, hz(chord[[0, 1, 2, 1][(s >> (song.soft || calm ? 1 : 0)) % 4]] + (s % 8 > 3 ? 24 : 12) + (mood.hot ? 12 : 0)), t, step * 0.9, build ? 0.1 + lift * 0.14 : mood.hot ? 0.26 : 0.15, { cut: [1200 + lift * 8000, 1200], to: s % 4 > 1 ? B.right : B.left, echo: true });
+  // the tune
+  if (note && (drop || song.soft || calm)) { const long = step * note[1] * 0.95, f = hz(note[0] + (drop || song.soft ? 0 : 12)); voice(B, song.soft || calm ? B.pulse : B.square, f, t, long, drop ? 0.2 : 0.13, { wide: 5, shiver: true, echo: true, cut: drop ? [9000, 4000] : [3600, 1600] }); if (drop && part === "B" && bar > 3) voice(B, B.thin, f * 2, t, long, 0.055, { echo: true }); }
+}
+let musicOn = !/[?&]many/.test(location.search), band = null, playing = null; try { if (localStorage.getItem("beast-remake-music") === "0") musicOn = false; } catch { /* no saves here */ } // playing = { name, of: the round, n: step, at: when }
+function flipMusic() { musicOn = !musicOn; try { localStorage.setItem("beast-remake-music", musicOn ? "1" : "0"); } catch { /* no saves here */ } }
+function musicTick() { // plans the notes of the next moment
+  if (!ac || ac.state !== "running") return; const now = ac.currentTime, on = musicOn && !muted && !document.hidden; if (!band) { if (!on) return; band = makeBand(ac); }
+  const inGame = state === "play" || state === "pause" || state === "end", name = inGame ? LEVELSONG[G.round - 1] || "field" : "menu", song = SONGS[name], bare = inGame && !!G.L.rise && !G.rose, last = inGame && !G.over && G.beasts.some(b => b.mad), hot = last || inGame && G.beasts.some(b => b.rage > 0);
+  const far = state === "pause" || state === "end" || inGame && net && (net.menu || hostAway()), hurt = inGame && (G.hero.down || G.hero.safe > 2.2); // as if the music came from another room
+  band.out.gain.setTargetAtTime(on ? LOUD * (far ? 0.55 : 1) : 0, now, 0.05); band.tone.frequency.setTargetAtTime(far ? 480 : hurt ? 700 : 18000, now, hurt || far ? 0.03 : 0.25); if (!on) { playing = null; return; }
+  if (!playing || playing.name !== name || inGame && playing.of !== G) { // every try starts at another strong part, so you hear all of it
+    const strong = song.play.map((p, i) => p.length === 1 ? i : -1).filter(i => i >= 0); playing = { name, of: inGame ? G : null, n: bare || !inGame ? 0 : 128 * strong[Math.floor(Math.random() * strong.length)], at: now + 0.06, bare };
+  }
+  if (playing.bare && !bare) { playing.bare = false; playing.n = 0; hiss(band, now, 1.2, 0.3, 3000); } // the land has risen: here comes the band
+  const step = 15 / song.bpm / (last ? 1.06 : 1); for (const d of band.delays) d.delayTime.setTargetAtTime(step * 3, now, 0.05); if (playing.at < now) playing.at = now + 0.03; // after a hiccup: go on, don't catch up
+  while (playing.at < now + 0.18) { playStep(band, song, playing.n++, playing.at, step, { bare, hot }); playing.at += step; }
+}
+setInterval(musicTick, 25);
+
 /* ---- 2h. KEYS AND FINGERS ---- */
 const KEYS = { KeyW: Rules.N, ArrowUp: Rules.N, KeyS: Rules.S, ArrowDown: Rules.S, KeyA: Rules.W, ArrowLeft: Rules.W, KeyD: Rules.E, ArrowRight: Rules.E };
 let ask = 0, held = [], tapped = null, space = false, buttons = [], touch = false, stick = null, pullFinger = null;
@@ -705,7 +786,7 @@ const letGo = () => { ask = 0; held = []; tapped = null; space = false; stick = 
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; wakeSound(); const d = KEYS[e.code];
   if (d || e.code === "Space" || e.code === "Enter") e.preventDefault(); if (e.repeat) return;
-  if (e.code === "KeyM") return mute(); if ((e.code === "Escape" || e.code === "KeyP") && net && state === "play") { net.menu = !net.menu; letGo(); return; }
+  if (e.code === "KeyM") return mute(); if (e.code === "KeyN") return flipMusic(); if ((e.code === "Escape" || e.code === "KeyP") && net && state === "play") { net.menu = !net.menu; letGo(); return; }
   if ((e.code === "Escape" || e.code === "KeyP") && (state === "play" || state === "pause")) { state = state === "play" ? "pause" : "play"; letGo(); return; }
   if (state === "group" && !net) { if (/^(Digit|Numpad)\d$/.test(e.code)) return typeDigit(e.code.slice(-1)); if (e.code === "Backspace") { typed = typed.slice(0, -1); return; } if (e.code === "Escape") { state = "title"; return; } }
   if (state === "camp" && e.code === "Escape") { state = campFrom; return; }
@@ -719,6 +800,7 @@ addEventListener("pointerdown", e => {
   wakeSound(); const [x, y] = point(e); touch = e.pointerType === "touch"; const b = buttons.find(b => Math.abs(x - b.x) < b.w / 2 + 6 && Math.abs(y - b.y) < b.h / 2 + 6); if (b) { if (ready <= 0) b.go(); return; }
   if (!touch || state !== "play" || net && net.menu) return; if (Math.hypot(x - SKILL[0], y - SKILL[1]) < SKILL[2] + 20) ask = 0.3; else if (Math.hypot(x - PAD[0], y - PAD[1]) < PAD[2] + 25) pullFinger = e.pointerId; else if (x < VW * 0.6 && !stick) stick = { id: e.pointerId, x, y, dir: null };
 });
+addEventListener("pointerup", wakeSound); // a tablet only allows sound once the finger is up
 addEventListener("pointermove", e => { if (!stick || stick.id !== e.pointerId) return; const [x, y] = point(e), a = x - stick.x, b = y - stick.y, far = Math.hypot(a, b); if (far < 22) { stick.dir = null; return; } stick.dir = Math.abs(a) > Math.abs(b) ? a > 0 ? Rules.E : Rules.W : b > 0 ? Rules.S : Rules.N; if (far > 70) { stick.x = x - a / far * 70; stick.y = y - b / far * 70; } });
 for (const n of ["pointerup", "pointercancel"]) addEventListener(n, e => { if (stick && stick.id === e.pointerId) stick = null; if (pullFinger === e.pointerId) pullFinger = null; });
 function mute() { muted = !muted; try { localStorage.setItem("beast-remake-mute", muted ? "1" : "0"); } catch { /* no saves here */ } }
@@ -736,6 +818,7 @@ function begin(round, world) { G = world || Rules.newRound({ seed: Math.floor(Ma
 function bank() { const got = Math.floor((G.coins - (G.since || 0)) * rate); if (got > banked) { save.coins += got - banked; banked = got; keep(); } } // at once, so you never lose coins
 function wonIt() { if (save.won.includes(G.round)) return; save.won.push(G.round); bonus = Rules.TUNE.first; save.coins += bonus; keep(); }
 function button(t, x, y, w, h, go, size = 28, fill = PAPER) { box(x - w / 2, y - h / 2, w, h, { seed: Math.round(x + y), fill }); write(t, x, y + size * 0.36, size); buttons.push({ x, y, w, h, go }); }
+const musicButton = (x, y, w = 170, h = 48) => button(musicOn ? "MUSIC: ON" : "MUSIC: OFF", x, y, w, h, flipMusic, 19);
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function heart(x, y, full) { pencil([[0, 9], [-11, -2], [-8, -10], [-2, -9], [0, -5], [2, -9], [8, -10], [11, -2]].map(([a, b]) => [x + a, y + b]), { close: true, fill: full ? "#dd6a5f" : "#e0d8c8", col: full ? INK : SOFT, w: 2.6, seed: 700, amp: 0.8 }); }
 function drawTop() {
@@ -784,13 +867,13 @@ function draw() {
     ["hatch", "beast", "big", "capital"].forEach((kind, i) => { g.save(); g.translate([640, 730, 840, 1010][i], 400 + Math.sin(time * 5 + i) * 3); g.scale(1.9, 1.9); drawH(LOOK[kind]); g.restore(); });
     g.save(); g.translate(330, 400); g.scale(1.9, 1.9); drawHero({ leg: Math.floor(time * 6) % 2 ? 1 : -1, dir: 1 }); g.restore(); g.save(); g.translate(450, 341); g.scale(1.9, 1.9); cube("#8fbf6a", "#6f9c4f", 90); g.restore();
     button("PLAY", VW / 2 - 190, 500, 300, 84, () => goCamp("title"), 36); button("WITH FRIENDS", VW / 2 + 190, 500, 340, 84, () => { state = "group"; groupMsg = ""; typed = ""; }, 32); write(touch ? "Left thumb: walk and push     PULL: pull the block behind you     Yellow button: your skill" : "WASD or arrows: walk and push     Hold Space: pull a block     E: your skill", VW / 2, 600, 20);
-    write("P: pause     R: start the round again     M: sound", VW / 2, 636, 17, { col: SOFT }); write(`Version ${RELEASE}`, VW - 70, VH - 24, 15, { col: SOFT }); return;
+    write("P: pause     R: start the round again     M: sound     N: music", VW / 2, 636, 17, { col: SOFT }); write(`Version ${RELEASE}`, VW - 70, VH - 24, 15, { col: SOFT }); musicButton(110, VH - 44); return;
   }
   drawTop();
   if (hint && state === "play") { g.font = `19px ${FONT}`; const w = g.measureText(hint.text).width + 44; box(VW / 2 - w / 2, 706, w, 42, { seed: 720, w: 2.6 }); write(hint.text, VW / 2, 734, 19); }
   if (banner && state === "play") { g.lineWidth = 9; g.lineJoin = "round"; g.strokeStyle = PAPER; g.font = `bold 52px ${FONT}`; g.textAlign = "center"; g.strokeText(banner.text, VW / 2, 370); write(banner.text, VW / 2, 370, 52, { bold: true }); }
   if (touch && state === "play") { g.globalAlpha = 0.85; ring(PAD[0], PAD[1], PAD[2], { fill: pullFinger !== null ? GOLD : PAPER, w: 3, seed: 730 }); write("PULL", PAD[0], PAD[1] + 8, 23, { bold: true }); drawSkill(...SKILL, HEROES[G.hero.kind].skill); if (stick) { ring(stick.x, stick.y, 60, { w: 3, col: SOFT, seed: 731 }); const d = stick.dir || [0, 0]; ring(stick.x + d[0] * 38, stick.y + d[1] * 38, 26, { fill: PAPER, w: 3, seed: 732 }); } g.globalAlpha = 1; }
-  if (state === "pause") { panel("Paused", "R starts the round again", "GO ON", () => { state = "play"; }); button(muted ? "SOUND: OFF" : "SOUND: ON", VW / 2 - 130, 562, 200, 48, mute, 19); button("HERO AND STORE", VW / 2 + 130, 562, 240, 48, () => goCamp("title"), 19); }
+  if (state === "pause") { panel("Paused", "R starts the round again", "GO ON", () => { state = "play"; }); button(muted ? "SOUND: OFF" : "SOUND: ON", VW / 2 - 205, 562, 170, 48, mute, 19); musicButton(VW / 2 - 20, 562); button("HERO AND STORE", VW / 2 + 185, 562, 220, 48, () => goCamp("title"), 19); }
   if (state === "end" && ready <= 0) {
     const paid = `+${banked + bonus} coins`, more = G.round < LEVELS.length, store = () => { if (!guest() && G.over === "won" && more) level = G.round + 1; goCamp(net ? "end" : "title"); };
     if (G.over === "won") panel(more ? "All squashed!" : "The Green Field is safe!", `${code(G.round)} in ${clock(G.t)}     ${paid}`, guest() ? "The host starts the next level" : more ? "NEXT LEVEL" : "PLAY IT AGAIN", guest() ? null : () => again(more ? G.round + 1 : G.round)); else panel(net ? "They got you all!" : "They got you!", `${G.total - G.beasts.length} of ${G.total} beasts squashed     ${paid}`, guest() ? "The host starts it again" : "TRY AGAIN", guest() ? null : () => again(G.round));
@@ -805,7 +888,7 @@ const again = round => net ? hostRound(round) : begin(round);
    One device is the host. A free service (PeerJS) introduces the devices with a 2-digit code, then they talk directly.
    What they tell each other about the game is made and read by the rules (1h).
    There are two lines to each friend: "link" for things that must arrive, "fast" for the game itself, where only the newest counts. ---- */
-const RELEASE = 2; // tools/publish.js raises this by itself: don't change it by hand
+const RELEASE = 3; // tools/publish.js raises this by itself: don't change it by hand
 const GROUP_VER = 2; // raise this when the messages change, so old pages don't join new ones
 const ROOM = "beast-remake-room-", TICK = 1 / 20, PLACES = 5;
 let net = null, groupMsg = "", typed = "", netTry = 0; // net = the group you're in, or null. netTry goes up when you give up on connecting, so late answers are ignored
@@ -947,7 +1030,7 @@ function drawGroup() {
 }
 function drawGroupMenu() { // the pause button in a group
   buttons = []; g.fillStyle = "rgba(239,230,210,.8)"; g.fillRect(0, 0, VW, VH); const mid = VW / 2; button("KEEP PLAYING", mid, 500, 320, 72, () => { net.menu = false; net.sure = -1; net.sureLeave = false; }, 28, GOLD);
-  write("The game goes on!", mid, 130, 44, { bold: true, col: RED }); write(`Code  ${net.code}`, mid, 190, 30, { bold: true }); rosterRow(320); button(muted ? "SOUND: OFF" : "SOUND: ON", mid - 230, 605, 210, 58, mute, 20);
+  write("The game goes on!", mid, 130, 44, { bold: true, col: RED }); write(`Code  ${net.code}`, mid, 190, 30, { bold: true }); rosterRow(320); button(muted ? "SOUND: OFF" : "SOUND: ON", mid - 230, 605, 210, 58, mute, 20); musicButton(110, 50);
   if (net.host) button("START AGAIN", mid, 605, 210, 58, () => hostRound(G.round), 20); button(net.sureLeave ? "REALLY?" : "LEAVE", mid + 230, 605, 210, 58, () => { if (net.sureLeave) leaveGroup(); else net.sureLeave = true; }, 20);
   if (net.host) write(net.sureLeave ? "The game ends for everybody if you leave" : "Tap somebody twice to take them out", mid, 670, 18, { col: net.sureLeave ? RED : SOFT });
 }

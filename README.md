@@ -13,7 +13,8 @@ A remake of the 1984 DOS game Beast, with height. You have no weapon. You have b
 | E | Your hero's skill |
 | P | Pause (a menu when you play with friends) |
 | R | Start the round again (alone) |
-| M | Sound |
+| M | All sound |
+| N | Music |
 
 - **Beast (red):** squash it against anything.
 - **Big H (purple):** squash it against a solid yellow block, or drop a block on it. Two friends pushing in a line can use any block.
