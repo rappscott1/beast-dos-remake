@@ -812,7 +812,7 @@ function cleanLoad(o) { o = o && typeof o === "object" ? o : {}; const up = o.up
 let save = (() => { let s = {}; if (!MANY) try { s = JSON.parse(localStorage.getItem(SAVE)) || {}; } catch { /* no saves here */ } return { ...cleanLoad(s), coins: whole(s.coins, 1e9), won: Array.isArray(s.won) ? s.won.filter(n => LEVELS[n - 1]) : [] }; })();
 const keep = () => { if (!MANY) try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch { /* no saves here */ } }, myLoad = () => cleanLoad(save);
 const isOpen = n => n === 1 || save.won.includes(n) || save.won.includes(n - 1), code = n => "1-" + n, demo = () => Rules.newRound({ seed: 7, round: 4 });
-let state = "title", ready = 0, G = demo(), level = LEVELS.findIndex((l, i) => isOpen(i + 1) && !save.won.includes(i + 1)) + 1 || 1, campFrom = "title", rate = 1, banked = 0, bonus = 0;
+let state = "title", ready = 0, G = demo(), level = 1, campFrom = "title", rate = 1, banked = 0, bonus = 0;
 const TIPS = ["Push green blocks into the beasts. Squash them against something!", "The purple Big H needs a solid yellow block behind it, or a block from above", "Squash the eggs before they hatch! You can roll them along", "Jumping off an edge is a good way to escape", "Make Capital H crash into something solid, then push a block into it"];
 function begin(round, world) { G = world || Rules.newRound({ seed: Math.floor(Math.random() * 1e9), round, crew: { 0: myLoad() } }); state = "play"; level = round; rate = save.won.includes(round) ? 0.5 : 1; banked = bonus = 0; bits = []; banner = { text: `${code(round)}  ${LEVELS[round - 1].name}`, t: 2 }; hint = null; letGo(); tell("start" + round, TIPS[round - 1], 9); }
 function bank() { const got = Math.floor((G.coins - (G.since || 0)) * rate); if (got > banked) { save.coins += got - banked; banked = got; keep(); } } // at once, so you never lose coins
@@ -866,7 +866,7 @@ function draw() {
     g.fillStyle = "rgba(239,230,210,.86)"; g.fillRect(0, 0, VW, VH); write("BLOCK THE BEAST", VW / 2, 185, 84, { bold: true }); write("You have no weapon. You have blocks.", VW / 2, 240, 25, { col: SOFT });
     ["hatch", "beast", "big", "capital"].forEach((kind, i) => { g.save(); g.translate([640, 730, 840, 1010][i], 400 + Math.sin(time * 5 + i) * 3); g.scale(1.9, 1.9); drawH(LOOK[kind]); g.restore(); });
     g.save(); g.translate(330, 400); g.scale(1.9, 1.9); drawHero({ leg: Math.floor(time * 6) % 2 ? 1 : -1, dir: 1 }); g.restore(); g.save(); g.translate(450, 341); g.scale(1.9, 1.9); cube("#8fbf6a", "#6f9c4f", 90); g.restore();
-    button("PLAY", VW / 2 - 190, 500, 300, 84, () => goCamp("title"), 36); button("WITH FRIENDS", VW / 2 + 190, 500, 340, 84, () => { state = "group"; groupMsg = ""; typed = ""; }, 32); write(touch ? "Left thumb: walk and push     PULL: pull the block behind you     Yellow button: your skill" : "WASD or arrows: walk and push     Hold Space: pull a block     E: your skill", VW / 2, 600, 20);
+    button("PLAY", VW / 2 - 190, 500, 300, 84, () => { level = 1; goCamp("title"); }, 36); button("WITH FRIENDS", VW / 2 + 190, 500, 340, 84, () => { state = "group"; groupMsg = ""; typed = ""; }, 32); write(touch ? "Left thumb: walk and push     PULL: pull the block behind you     Yellow button: your skill" : "WASD or arrows: walk and push     Hold Space: pull a block     E: your skill", VW / 2, 600, 20);
     write("P: pause     R: start the round again     M: sound     N: music", VW / 2, 636, 17, { col: SOFT }); musicButton(110, VH - 44);
     if (fresh.newer) drawUpdate(VW / 2, 62); else { button(fresh.busy ? "..." : "REFRESH", VW - 84, 40, 136, 46, () => refresh(), 18); write(`Version ${RELEASE}`, VW - 164, 46, 15, { col: SOFT, align: "right" }); if (fresh.sayT > 0) write(fresh.say, VW / 2, 90, 21, { bold: true, col: RED }); } return;
   }
@@ -886,7 +886,7 @@ function draw() {
 const again = round => net ? hostRound(round) : begin(round);
 
 /* ---- 2i2. NEW RELEASES: the page asks the website if there is a newer one, and never interrupts a round (the same way as in Survival) ---- */
-const RELEASE = 5; // tools/publish.js raises this by itself: don't change it by hand
+const RELEASE = 6; // tools/publish.js raises this by itself: don't change it by hand
 const fresh = { newer: 0, busy: false, say: "", sayT: 0, wait: 0, touched: -1e9 }; // newer = the release we could update to, wait = seconds until the next look
 const note = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* private window */ } } };
 async function lookForNew() { // "no-cache" = always ask the website. If nothing changed it answers with a few bytes; if it did, the new page is stored, ready for the reload
@@ -932,7 +932,7 @@ function leaveGroup(msg = "") {
 function startGroup(left = 6) {
   if (typeof Peer === "undefined") { groupMsg = "This browser can't play as a group"; return; }
   const mine = ++netTry, code = String(10 + Math.floor(Math.random() * 90)), peer = new Peer(ROOM + code); let open = false, over = false;
-  if (!net) enterGroup({ host: true }); net.peer = peer; net.phase = "busy"; state = "group"; groupMsg = "";
+  if (!net) { enterGroup({ host: true }); level = 1; } net.peer = peer; net.phase = "busy"; state = "group"; groupMsg = "";
   const retry = () => { if (mine !== netTry || open || over) return; over = true; clearTimeout(slow); shut(peer); if (left > 1) later(0.5, () => { if (mine === netTry) startGroup(left - 1); }); else leaveGroup("Couldn't connect. Check the Wi-Fi and try again"); }; // also when somebody else has this code
   const slow = setTimeout(retry, 8000);
   peer.on("open", () => { if (mine !== netTry || over) return shut(peer); clearTimeout(slow); if (open) return; open = true; net.code = code; net.phase = "lobby"; net.players[0] = newMate(0, myKey(), null); net.players[0].load = myLoad(); }); // open again = the introducing service is back
