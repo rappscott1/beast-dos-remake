@@ -1,6 +1,6 @@
 "use strict";
 /* A bot plays the real rules: node tools/balance-bot.js [level] [games] [first seed] [settings]
-   Settings: kind=smith, what was bought: weight=1 hearts=3 feet=2, and other numbers to try out: beast=0.7 loose=0.3 lives=6 dizzy=5
+   Settings: kind=smith, what was bought: weight=1 hearts=3 feet=2, and other numbers to try out: extra=4 (common beasts) quick=0.8 (their time for a step) big=3 hopper=4 digger=5 (so many of them) calm=5 lean=1.2 (The Ladder) beast=0.7 loose=0.3 lives=6 dizzy=5
    It walks to a place where a push squashes something, and tries out moves in a copy of the game to see what the next second could bring.
    Good for comparing two settings, not for telling how hard the game is for a person. */
 const fs = require("fs"), path = require("path");
@@ -9,11 +9,12 @@ const R = new Function(html.match(/<script id="rules">([\s\S]*?)<\/script>/)[1] 
 const round = +process.argv[2] || 1, games = +process.argv[3] || 40, first = +process.argv[4] || 1, MOST = 240, WAIT = 0.15, TRIES = 20;
 let s = 1; const random = () => (s = (s * 48271) % 2147483647) / 2147483647;
 
-const me = { kind: "scout", up: {} }, other = process.argv.slice(5); for (const a of other) { const [k, v] = a.split("="); if (k === "beast") R.KINDS.beast.step = +v; else if (k === "lives") R.TUNE.boss.lives[0] = +v; else if (k === "dizzy") R.TUNE.boss.dizzy = +v; else if (k === "kind") me.kind = v; else if (R.STORE[k]) me.up[k] = +v; else R.TUNE[k] = +v; }
+const me = { kind: "scout", up: {} }, other = process.argv.slice(5); for (const a of other) { const [k, v] = a.split("="); if (k === "beast") R.KINDS.beast.step = +v; else if (k === "lives") R.TUNE.boss.lives[0] = R.TUNE.ladder.lives[0] = +v; else if (k === "calm" || k === "lean") R.TUNE.ladder[k] = +v; else if (["big", "hopper", "digger"].includes(k)) R.LEVELS[round - 1].beasts[k] = +v; else if (k === "quick") R.LEVELS[round - 1].quick = +v; else if (k === "extra") R.LEVELS[round - 1].beasts.beast = +v; else if (k === "dizzy") R.TUNE.boss.dizzy = +v; else if (k === "kind") me.kind = v; else if (R.STORE[k]) me.up[k] = +v; else R.TUNE[k] = +v; }
 
 function kills(G, q, d) { // would a push from here squash a beast?
   let c = R.next(G, ...q, d), n = 0; for (let b; c && (b = R.voxel(G, ...c)); c = R.next(G, ...c, d)) { if (R.hard(b) || R.voxel(G, c[0], c[1], c[2] + 1)) return false; n++; }
-  const b = n && c && R.beastAt(G, ...c); if (!b) return false;
+  if (n && c && !R.holds(G, ...c)) { let z = c[2]; while (!R.holds(G, c[0], c[1], z)) z--; const b = R.beastAt(G, c[0], c[1], z); return !!b && !(b.wide && !(b.dizzy > 0.3)) && R.power(G.hero) * (c[2] - z > 1 ? 4 : 2) >= R.KINDS[b.kind].tough; } // it falls on somebody
+  const b = n && c && R.beastAt(G, ...c); if (!b || b.kind === "ladder") return false;
   return R.holds(G, ...c) && (!b.wide || b.dizzy > 0.3) && R.power(G.hero) * Math.max(R.behind(G, b, d), b.wide ? 1 : 0) >= R.KINDS[b.kind].tough;
 }
 function think(G) {

@@ -1,6 +1,6 @@
 "use strict";
 /* Checks the rules without a browser: node tools/test-rules.js
-   The wild play takes a while. To split it over 4 runs at the same time: node tools/test-rules.js 1/4, then 2/4 and so on. */
+   The wild play takes a while. To split it over 8 runs at the same time: node tools/test-rules.js 1/8, then 2/8 and so on. */
 const fs = require("fs"), path = require("path"), assert = require("assert");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const R = new Function(html.match(/<script id="rules">([\s\S]*?)<\/script>/)[1] + "\nreturn Rules;")();
@@ -34,6 +34,9 @@ test("a beast with free space behind it is pushed along", () => { const G = make
 test("a Big H needs a solid block, and is enraged by a loose one", () => {
   const G = make(flat(["00000"])), b = freeze(R.addBeast(G, "big", 2, 0, 0)); R.addBlock(G, 1, 0, 0); const back = R.addBlock(G, 3, 0, 0); press(G, E); assert.equal(G.beasts.length, 1); assert.ok(b.rage > 0);
   const Q = make(flat(["00000"])); freeze(R.addBeast(Q, "big", 2, 0, 0)); R.addBlock(Q, 1, 0, 0); R.addBlock(Q, 3, 0, 0, true); press(Q, E); assert.equal(Q.beasts.length, 0); assert.ok(back);
+});
+test("a cliff and the edge of the board are as good as a solid block against a Big H", () => {
+  for (const land of ["000", "0001"]) { const G = make(flat([land])); freeze(R.addBeast(G, "big", 2, 0, 0)); R.addBlock(G, 1, 0, 0); press(G, E); assert.equal(G.over, "won", land); }
 });
 test("a dropped block squashes a Big H below", () => { const G = make(flat(["1100"])), b = R.addBlock(G, 1, 0, 1); freeze(R.addBeast(G, "big", 2, 0, 0)); press(G, E); wait(G, 0.6); assert.equal(G.beasts.length, 0); assert.deepEqual(pos(b), [2, 0, 0]); });
 test("a block with another one on top is too heavy", () => { const G = make(flat(["0000"])); R.addBlock(G, 1, 0, 0); R.addBlock(G, 1, 0, 1); press(G, E); assert.equal(G.hero.x, 0); });
@@ -80,10 +83,26 @@ test("an enraged Big H smashes loose blocks and is dizzy after a solid one", () 
 const team = (level, slots) => R.newRound({ bare: true, level, slots });
 const put = (p, x, y, z) => { p.x = x; p.y = y; p.z = z; p.from = [x, y, z]; };
 test("more players, more beasts, and everybody starts on a free square", () => {
-  const all = [0, 1, 2, 3, 4], one = R.newRound({ seed: 3, round: 2 }), five = R.newRound({ seed: 3, round: 2, slots: all }); assert.equal(one.total, 7); assert.equal(five.total, 22); for (const slots of [[0], [0, 1, 2], all]) assert.equal(R.newRound({ seed: 3, slots }).total, 3); // the first level stays small assert.equal(new Set(five.heroes.map(p => pos(p).join())).size, 5);
+  const all = [0, 1, 2, 3, 4], one = R.newRound({ seed: 3, round: 2 }), five = R.newRound({ seed: 3, round: 2, slots: all }); assert.equal(one.total, 7); assert.equal(five.total, 10); for (const slots of [[0], [0, 1, 2], all]) assert.equal(R.newRound({ seed: 3, slots }).total, 3); /* the first level stays small */ assert.equal(new Set(five.heroes.map(p => pos(p).join())).size, 5);
 });
 test("a block hops a friend on top, never squashes them", () => {
   const G = team(flat(["000000"]), [0, 1]), f = G.heroes[1], b = R.addBlock(G, 1, 0, 0); put(f, 2, 0, 0); press(G, E); assert.deepEqual(pos(b), [2, 0, 0]); assert.deepEqual(pos(f), [2, 0, 1]); press(G, E); assert.deepEqual(pos(f), [3, 0, 1], "and rides along"); assert.equal(f.hearts, 3);
+});
+test("friends walk through each other and can share a square", () => {
+  const G = team(flat(["000000"]), [0, 1]), f = G.heroes[1]; put(f, 1, 0, 0); press(G, E); assert.deepEqual(pos(G.hero), [1, 0, 0]); assert.deepEqual(pos(f), [1, 0, 0]); press(G, E); assert.deepEqual(pos(G.hero), [2, 0, 0]); assert.deepEqual(pos(f), [1, 0, 0]);
+  const D = team(flat(["000000"]), [0, 1]); put(D.heroes[1], 2, 0, 0); D.heroes[1].queue.push({ n: 1, d: W }); press(D, E); press(D, E); assert.deepEqual([D.hero.x, D.heroes[1].x], [2, 1], "straight through");
+});
+test("a block takes everybody on a square along, and never lands on them", () => {
+  const G = team(flat(["000000"]), [0, 1, 2]), [, f, h] = G.heroes, b = R.addBlock(G, 1, 0, 0); put(f, 2, 0, 0); put(h, 2, 0, 0); press(G, E); assert.deepEqual(pos(b), [2, 0, 0]); assert.deepEqual(pos(f), [2, 0, 1]); assert.deepEqual(pos(h), [2, 0, 1]); press(G, E); assert.deepEqual(pos(f), [3, 0, 1]); assert.deepEqual(pos(h), [3, 0, 1]);
+});
+test("you can't pull a block onto a friend who shares your square", () => {
+  const G = team(flat(["000000"], { start: [2, 0] }), [0, 1]), f = G.heroes[1], b = R.addBlock(G, 1, 0, 0); put(f, 2, 0, 0); R.step(G, { dir: E, pull: true }, DT); wait(G, 0.3); assert.deepEqual(pos(b), [1, 0, 0]); assert.deepEqual(pos(f), [2, 0, 0]);
+});
+test("a beast hurts the friend on a square who can be hurt, one at a time", () => {
+  const G = team(flat(["000000"]), [0, 1]), f = G.heroes[1]; put(f, 0, 0, 0); G.hero.safe = 9; const b = R.addBeast(G, "beast", 1, 0, 0); b.wait = 0; wait(G, 0.7); assert.equal(G.hero.hearts, 3); assert.equal(f.hearts, 2);
+});
+test("two friends on one square push together too", () => {
+  const G = team(flat(["0000000"], { start: [1, 0] }), [0, 1]), f = G.heroes[1]; put(f, 1, 0, 0); R.addBlock(G, 2, 0, 0); freeze(R.addBeast(G, "big", 3, 0, 0)); R.addBlock(G, 4, 0, 0); f.queue.push({ n: 1, d: E }); R.step(G, {}, DT); press(G, E); assert.equal(G.over, "won");
 });
 test("two friends in a line squash a Big H against a loose block", () => {
   const G = team(flat(["0000000"], { start: [1, 0] }), [0, 1]), f = G.heroes[1]; put(f, 0, 0, 0); R.addBlock(G, 2, 0, 0); freeze(R.addBeast(G, "big", 3, 0, 0)); R.addBlock(G, 4, 0, 0); f.queue.push({ n: 1, d: E }); R.step(G, {}, DT); press(G, E); assert.equal(G.over, "won");
@@ -95,19 +114,20 @@ test("a friend is a grave until somebody stands beside it for 3 seconds", () => 
 test("a friend who steps away in time isn't hit", () => {
   for (const flee of [true, false]) { const G = team(flat(["00000", "00000"]), [0, 1]), f = G.heroes[1]; put(f, 2, 0, 0); f.far = true; const b = R.addBeast(G, "beast", 3, 0, 0); b.wait = 0.01; for (let i = 0; i < 60 && !f.grab; i++) { b.wait = Math.min(b.wait, 0.01); R.step(G, {}, DT); } assert.ok(f.grab); b.dizzy = 0; if (flee) f.queue.push({ n: 1, d: S }); wait(G, 0.14); assert.equal(f.hearts, flee ? 3 : 2); }
 });
-const same = (H, C) => { const row = G => JSON.stringify([G.heroes.map(p => [p.slot, ...pos(p), p.hearts, p.down]), G.beasts.map(b => [b.id, ...pos(b), b.kind, b.lives]).sort((a, b) => a[0] - b[0]), G.high.join(), G.coins, G.heroes.map(p => [p.kind, p.most, p.up.weight, p.up.feet]), G.planks.map(q => [q.x, q.y, q.z, q.up]), G.blocks.filter(b => !b.solid).map(b => [b.id, ...pos(b)]).sort((a, b) => a[0] - b[0])]); return row(H) === row(C); };
+const same = (H, C) => { const row = G => JSON.stringify([G.heroes.map(p => [p.slot, ...pos(p), p.hearts, p.down]), G.beasts.map(b => [b.id, ...pos(b), b.kind, b.lives]).sort((a, b) => a[0] - b[0]), G.high.join(), G.coins, G.heroes.map(p => [p.kind, p.most, p.up.weight, p.up.feet]), G.blocks.filter(b => !b.solid).map(b => [b.id, ...pos(b)]).sort((a, b) => a[0] - b[0])]); const inn = (A, B) => A.planks.every(q => q.t < 1 || B.planks.some(o => o.x === q.x && o.y === q.y && o.z === q.z && String(o.up) === String(q.up) && (o.what || 0) === (q.what || 0))); return row(H) === row(C) && inn(H, C) && inn(C, H); }; // a plank that's about to go may be gone on one side
 function online(seed, secs, lag, loss) { // one host, four friends, and a line that is slow and loses messages
-  let k = seed; const dice = () => (k = (k * 48271) % 2147483647) / 2147483647, slots = [0, 1, 2, 3, 4], round = 1 + seed % 5, kinds = Object.keys(R.HEROES), crew = Object.fromEntries(slots.map(j => [j, { kind: kinds[(j + seed) % 3], up: { feet: j, weight: j % 3 } }])), H = R.newRound({ seed, slots, round, crew }), air = []; for (const p of H.heroes) p.far = p.slot > 0;
-  const friends = [1, 2, 3, 4].map(me => R.joinRound({ me, round, crew })), dirs = slots.map(() => null); let now = 0, seq = 0, most = 0; const send = go => { if (dice() > loss) air.push([now + lag * (0.5 + dice()), go]); };
+  let k = seed; const dice = () => (k = (k * 48271) % 2147483647) / 2147483647, slots = [0, 1, 2, 3, 4], round = 1 + seed % 10, kinds = Object.keys(R.HEROES), crew = Object.fromEntries(slots.map(j => [j, { kind: kinds[(j + seed) % 5], up: { feet: j, weight: j % 3 } }])), H = R.newRound({ seed, slots, round, crew }), air = []; for (const p of H.heroes) p.far = p.slot > 0;
+  const friends = [1, 2, 3, 4].map(me => R.joinRound({ me, round, crew, size: 5 })), dirs = slots.map(() => null); let now = 0, seq = 0, most = 0; const send = go => { if (dice() > loss) air.push([now + lag * (0.5 + dice()), go]); };
   for (let i = 0; i < secs * 60; i++) {
     now += DT; const calm = i > (secs - 3) * 60; if (i % 12 === 0) slots.forEach(j => { dirs[j] = calm || dice() < 0.2 ? null : R.DIRS[Math.floor(dice() * 4)]; }); if (calm) for (const b of H.beasts) b.dizzy = 9;
     for (const p of H.heroes) if (!p.down) p.hearts = p.most; if (H.over) break;
-    const skill = () => !calm && dice() < 0.02; if (seed % 5 === 0 && i % 300 === 299) H.rising = H.L.rise ? 0.01 : 0;
+    const skill = () => !calm && dice() < 0.02; if (round === 1 && i % 300 === 299) H.rising = H.L.rise ? 0.01 : 0;
     R.step(H, { dir: dirs[0], pull: dice() < 0.1, skill: skill() }, DT); friends.forEach((C, j) => R.follow(C, { dir: dirs[j + 1], pull: j === 2, skill: skill() }, DT));
     if (i % 3 === 0) { const news = R.pack(H, 7, seq++); most = Math.max(most, news.length); friends.forEach(C => { send(() => R.hear(C, 7, news)); const acts = JSON.parse(JSON.stringify(R.sendActs(C))); send(() => R.hearActs(H, C.me, acts)); }); }
     for (let j = air.length - 1; j >= 0; j--) if (air[j][0] <= now) air.splice(j, 1)[0][1]();
-    if (i % 20 === 0) for (const G of [H, ...friends]) { const seen = new Set(); for (const e of [...G.blocks, ...G.heroes.filter(p => !p.down)]) { const q = pos(e).join(); assert.ok(!seen.has(q), `two in one place: seed ${seed}, ${G === H ? "host" : "friend " + G.me} at ${q}`); seen.add(q); } }
+    if (i % 20 === 0) for (const G of [H, ...friends]) { const seen = new Map(); for (const e of [...G.blocks, ...G.heroes.filter(p => !p.down)]) { const q = pos(e).join(); if (e.hero && seen.get(q) === "hero") continue; assert.ok(!seen.has(q), `two in one place: seed ${seed}, ${G === H ? "host" : "friend " + G.me} at ${q}`); seen.set(q, e.hero ? "hero" : "block"); } }
   }
+  if (!H.over) for (const C of friends) R.hear(C, 7, R.pack(H, 7, seq)); // one last message that isn't lost, because a block may have grown back just now
   return { H, friends, most };
 }
 test("five devices on a slow line that loses messages end up with the same game", () => {
@@ -162,19 +182,61 @@ test("the first level rises after the first squash, with everything on it", () =
   for (const e of [...G.blocks, ...G.beasts, ...G.heroes]) assert.equal(e.z, G.high[e.y][e.x]); assert.equal(R.newRound({}).high[0][5], 0);
 });
 
+/* world 2 */
+const slickOn = (rows, slick, more) => make(flat(rows, { slick, ...more }));
+test("a block slides over smooth stone to its end, and squashes what's in the way", () => {
+  let G = slickOn(["00000000"], [[2, 0, 5, 0]]), b = R.addBlock(G, 1, 0, 0); press(G, E); wait(G, 1); assert.deepEqual(pos(b), [6, 0, 0]); assert.equal(G.hero.x, 1);
+  G = slickOn(["00000000"], [[2, 0, 5, 0]]); b = R.addBlock(G, 1, 0, 0); freeze(R.addBeast(G, "big", 4, 0, 0)); press(G, E); wait(G, 1); assert.equal(G.over, "won"); assert.deepEqual(pos(b), [3, 0, 0]);
+  G = slickOn(["11110000"], [[2, 0, 3, 0]]); b = R.addBlock(G, 1, 0, 1); freeze(R.addBeast(G, "big", 4, 0, 0)); press(G, E); wait(G, 1); assert.equal(G.over, "won"); assert.deepEqual(pos(b), [4, 0, 0], "off the edge at the end");
+});
+test("a drop of two levels is twice as strong", () => { for (const [land, left] of [["2200", 3], ["1100", 4]]) { const G = make(flat([land, "0000"])), b = R.addBeast(G, "ladder", 2, 0, 0); freeze(b); R.addBlock(G, 1, 0, +land[0]); press(G, E); wait(G, 0.6); assert.equal(b.lives, left); assert.equal(G.beasts.length, 1 + 5 - left, "the ones knocked off fight on"); } });
+test("The Ladder isn't hurt by a push, and its last H's go with one drop", () => {
+  let G = make(flat(["000000"])), b = freeze(R.addBeast(G, "ladder", 2, 0, 0)); R.addBlock(G, 1, 0, 0); R.addBlock(G, 3, 0, 0, true); press(G, E); assert.equal(b.lives, 5); assert.equal(G.hero.x, 0);
+  G = make(flat(["1100", "0000"])); b = freeze(R.addBeast(G, "ladder", 2, 0, 0)); b.lives = 1; R.addBlock(G, 1, 0, 1); press(G, E); wait(G, 0.6); assert.equal(G.over, "won"); assert.equal(G.coins, 20);
+});
+test("The Ladder leans, then falls on you, also up on a cliff. A solid block stops it, and you can step aside", () => {
+  const fall = (land, solids, go) => { const G = make(flat(land, { start: [4, 0], solids })), b = R.addBeast(G, "ladder", 0, 0, 0); b.calm = 0; b.wait = 0; wait(G, 0.3); assert.ok(b.rage > 0 && heard(G, "lean")); if (go) press(G, S); wait(G, 1); assert.ok(heard(G, "slam") && b.dizzy > 0); return G.hero.hearts; };
+  assert.equal(fall(["000000", "000000"], []), 2); assert.equal(fall(["000222", "000222"], []), 2); assert.equal(fall(["000000", "000000"], [[2, 0]]), 3); assert.equal(fall(["000000", "000000"], [], true), 3);
+});
+test("a Hopper jumps up a cliff and over blocks, and is dizzy after it. A common beast can't", () => {
+  for (const kind of ["hopper", "beast"]) { const G = make(flat(["001100"], { start: [3, 0] })), b = R.addBeast(G, kind, 0, 0, 0); G.hero.safe = 99; b.wait = 0; let jumped = false; for (let i = 0; i < 300; i++) { R.step(G, {}, DT); if (b.z === 1) { jumped = true; assert.ok(b.dizzy > 0); break; } } assert.equal(jumped, kind === "hopper"); }
+  const G = make(flat(["000000"], { start: [5, 0] })), b = R.addBeast(G, "hopper", 0, 0, 0); R.addBlock(G, 2, 0, 0); assert.deepEqual(R.route(G, b), E); assert.equal(R.climb(G, 1, 0, 0, E).join(), "2,0,1"); assert.equal(R.climb(make(flat(["02"])), 0, 0, 0, E), null);
+});
+test("a Digger goes under one loose block, but not under a solid one or two in a row", () => {
+  const dig = add => { const G = make(flat(["0000000"], { start: [6, 0] })), b = R.addBeast(G, "digger", 1, 0, 0); G.hero.safe = 99; b.wait = 0; add(G); return [G, b]; };
+  let [G, b] = dig(G => R.addBlock(G, 2, 0, 0)); wait(G, 0.3); assert.ok(b.under); assert.equal(R.beastAt(G, ...pos(b)), undefined, "nothing touches it down there"); wait(G, R.TUNE.dig); assert.ok(!b.under); assert.equal(b.x, 3);
+  [G, b] = dig(G => R.addBlock(G, 2, 0, 0, true)); wait(G, 4); assert.ok(b.x < 2 && !b.under); [G, b] = dig(G => { R.addBlock(G, 2, 0, 0); R.addBlock(G, 3, 0, 0); }); wait(G, 4); assert.ok(b.x < 2 && !b.under);
+  [G, b] = dig(G => R.addBlock(G, 2, 0, 0)); wait(G, 0.3); R.addBlock(G, 3, 0, 0); wait(G, 2); assert.ok(!b.under && !R.voxel(G, ...pos(b)), "it comes up beside a block that's in the way");
+});
+test("the Climber goes up a cliff, and friends follow by the rope", () => {
+  const G = R.newRound({ bare: true, level: flat(["0111"]), slots: [0, 1], crew: { 0: { kind: "climber" } } }), f = G.heroes[1]; put(f, 3, 0, 1); put(G.hero, 0, 0, 0); use(G, E); assert.deepEqual(pos(G.hero), [1, 0, 1]); assert.equal(G.planks[0].what, 1); press(G, E); put(f, 0, 0, 0); f.queue.push({ n: 1, d: E }); wait(G, 0.3); assert.deepEqual(pos(f), [1, 0, 1]);
+  wait(G, R.TUNE.rope); assert.equal(G.planks.length, 0); put(G.hero, 3, 0, 1); put(f, 0, 0, 0); f.queue.push({ n: 2, d: E }); wait(G, 0.3); assert.equal(f.x, 0); const Q = as("climber", flat(["02"])); use(Q, E); assert.equal(Q.hero.x, 0, "two levels are too much");
+});
+test("beasts far away don't notice a Climber", () => { for (const kind of ["climber", "scout"]) { const G = as(kind, flat(["0".repeat(20)])), b = R.addBeast(G, "beast", 15, 0, 0); assert.equal(R.route(G, b) === null, kind === "climber"); } });
+test("beasts run to a bell they hear, and forget about you", () => {
+  const G = as("ringer", flat(["000000000000"], { start: [3, 0] })), b = R.addBeast(G, "beast", 11, 0, 0); G.hero.wait = 0; use(G, E); assert.deepEqual([G.planks[0].x, G.planks[0].what], [6, 2]); b.wait = 0; wait(G, 3.5); assert.ok(b.x <= 7 && b.x >= 5, "at the bell: " + b.x); assert.equal(G.hero.hearts, 3); wait(G, 6); assert.equal(G.planks.length, 0); assert.ok(G.hero.hearts < 3);
+  const D = as("ringer", flat(["2000"])); use(D, E); assert.deepEqual([D.planks[0].x, D.planks[0].z], [3, 0]);
+});
+test("Quick Hands, Aftershock and Thick Skin work", () => {
+  const G = as("scout", flat(["0000000"]), { hands: 5 }); use(G, E); assert.ok(G.hero.cool < 4.3);
+  const Q = as("scout", flat(["0000000", "0000000"]), { shock: 5 }); freeze(R.addBeast(Q, "beast", 2, 0, 0)); const o = R.addBeast(Q, "beast", 3, 1, 0); o.wait = 99; R.addBlock(Q, 1, 0, 0); R.addBlock(Q, 3, 0, 0); press(Q, E); assert.ok(o.dizzy > 1.5);
+  const P = as("scout", flat(["000", "000"]), { skin: 3 }), b = R.addBeast(P, "beast", 1, 0, 0); b.wait = 99; press(P, E); assert.equal(P.hero.hearts, 2); assert.ok(b.dizzy > 1.5);
+});
+
 /* the real levels */
-for (const round of [1, 2, 3, 4, 5]) for (const risen of round === 1 ? [false, true] : [false]) test(`level ${round}${risen ? " after it rose" : ""}: every square can be reached and has a way back, and the ramps are free`, () => {
-  const G = R.newRound({ bare: true, round }); if (risen) R.rise(G); for (const [k, q] of G.ramp) { const x = k % G.w, y = Math.floor(k / G.w); assert.ok(!R.voxel(G, x - q.up[0], y - q.up[1], q.lo), "below " + [x, y]); assert.ok(!R.voxel(G, x + q.up[0], y + q.up[1], q.lo + 1), "above " + [x, y]); assert.equal(G.high[y + q.up[1]][x + q.up[0]], q.lo + 1, "ramp " + [x, y]); }
-  const spread = (from, goal) => { const seen = new Set([from.join()]), line = [from]; for (const q of line) for (const d of R.DIRS) { const t = R.walk(G, ...q, d); if (t && !seen.has(t.join())) { seen.add(t.join()); line.push(t); } } return goal ? seen.has(goal.join()) : seen; };
-  const home = pos(G.hero), all = spread(home), miss = []; assert.equal(G.w, 24); assert.equal(G.h, 15);
-  for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const q = [x, y, G.high[y][x]]; if (!R.voxel(G, ...q) && !(all.has(q.join()) && spread(q, home))) miss.push(q.join()); }
+for (let round = 1; round <= R.LEVELS.length; round++) for (const size of [1, 2, 3, 4, 5]) for (const risen of round === 1 ? [false, true] : [false]) test(`level ${round}${risen ? " after it rose" : ""} for ${size}: every square can be reached and has a way back, and the ramps are free`, () => {
+  const G = R.newRound({ bare: true, round, size }); assert.ok(G.high.every(r => r.length === G.w)); if (risen) R.rise(G); for (const [k, q] of G.ramp) { const x = k % G.w, y = Math.floor(k / G.w); assert.ok(!R.voxel(G, x - q.up[0], y - q.up[1], q.lo), "below " + [x, y]); assert.ok(!R.voxel(G, x + q.up[0], y + q.up[1], q.lo + 1), "above " + [x, y]); assert.equal(G.high[y + q.up[1]][x + q.up[0]], q.lo + 1, "ramp " + [x, y]); }
+  const home = pos(G.hero), all = new Set([home.join()]), line = [home], into = new Map(), miss = []; // into = from where you can step onto a square
+  for (const q of line) for (const d of R.DIRS) { const t = R.walk(G, ...q, d); if (!t) continue; const k = t.join(); if (!into.has(k)) into.set(k, []); into.get(k).push(q.join()); if (!all.has(k)) { all.add(k); line.push(t); } }
+  const back = new Set([home.join()]); for (const k of back) for (const q of into.get(k) || []) back.add(q); const L = R.LEVELS[round - 1], [w, h] = R.TUNE.size[L.same ? 0 : size - 1]; assert.equal(G.w, Math.max(w, L.land[0].length)); assert.equal(G.h, Math.max(h, L.land.length));
+  for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) { const q = [x, y, G.high[y][x]]; if (!R.voxel(G, ...q) && !(all.has(q.join()) && back.has(q.join()))) miss.push(q.join()); }
   assert.deepEqual(miss, []);
 });
 test("300 rounds of wild play never break the world", () => {
   let squashed = 0, lost = 0, rages = 0;
   for (let seed = 1; seed <= 300; seed++) {
     if (seed % parts !== part - 1) continue;
-    const kinds = Object.keys(R.HEROES), G = R.newRound({ seed, round: 1 + seed % 5, crew: { 0: { kind: kinds[seed % 3], up: { feet: seed % 6 } } } }), loose = G.blocks.filter(b => !b.solid).length; assert.ok(loose > 50); let dir = E, k = seed;
+    const kinds = Object.keys(R.HEROES), G = R.newRound({ seed, round: 1 + seed % 10, crew: { 0: { kind: kinds[seed % 5], up: { feet: seed % 6, shock: seed % 4, skin: seed % 3 } } } }), loose = G.blocks.filter(b => !b.solid).length; assert.ok(loose > 50); let dir = E, k = seed;
     for (let i = 0; i < 60 * 60 && !G.over; i++) {
       if (i % 9 === 0) { k = (k * 1103515245 + 12345) % 2147483648; dir = R.DIRS[(k >> 16) % 4]; } G.hero.hearts = Math.max(G.hero.hearts, seed % 3 ? 1 : 3);
       R.step(G, { dir, pull: (k >> 20) % 3 === 0, skill: (k >> 22) % 5 === 0 }, DT);
@@ -182,7 +244,7 @@ test("300 rounds of wild play never break the world", () => {
       if (i % 20) continue; const seen = new Set();
       for (const b of G.blocks) { assert.equal(R.voxel(G, ...pos(b)), b); assert.ok(b.z >= G.high[b.y][b.x], "block inside the ground"); assert.ok(!seen.has(pos(b).join())); seen.add(pos(b).join()); }
       assert.ok(!seen.has(pos(G.hero).join()), "hero inside a block"); // sharing a square with a beast is fine after a hit
-      for (const b of G.beasts) if (b.wide) { for (const x of [b.x, b.x + 1]) { assert.ok(x < G.w && b.z === G.high[b.y][x]); assert.ok(!seen.has([x, b.y, b.z].join()), "Capital H in something: seed " + seed); seen.add([x, b.y, b.z].join()); } } else { assert.ok(b.x >= 0 && b.y >= 0 && b.x < G.w && b.y < G.h && b.z >= G.high[b.y][b.x]); assert.ok(!seen.has(pos(b).join()), `two things in one place: seed ${seed}, ${b.kind || "hero"} at ${pos(b)}`); seen.add(pos(b).join()); }
+      for (const b of G.beasts) if (b.under) assert.ok(b.kind === "digger"); else if (b.wide) { for (const x of [b.x, b.x + 1]) { assert.ok(x < G.w && b.z === G.high[b.y][x]); assert.ok(!seen.has([x, b.y, b.z].join()), "Capital H in something: seed " + seed); seen.add([x, b.y, b.z].join()); } } else { assert.ok(b.x >= 0 && b.y >= 0 && b.x < G.w && b.y < G.h && b.z >= G.high[b.y][b.x]); assert.ok(!seen.has(pos(b).join()), `two things in one place: seed ${seed}, ${b.kind || "hero"} at ${pos(b)}`); seen.add(pos(b).join()); }
       assert.equal(G.blocks.filter(b => !b.solid).length + G.regrow.length, loose);
     }
     if (G.over === "lost") lost++;

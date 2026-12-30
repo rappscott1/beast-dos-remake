@@ -1,6 +1,6 @@
 # Block the Beast
 
-A remake of the 1984 DOS game Beast, with height. You have no weapon. You have blocks: push them into the H-shaped beasts and squash them against something. Now with ramps, bridges, ledges, and up to 5 players together. World 1 has 5 levels, 3 heroes and a boss.
+A remake of the 1984 DOS game Beast, with height. You have no weapon. You have blocks: push them into the H-shaped beasts and squash them against something. Now with ramps, bridges, ledges, and up to 5 players together. There are 2 worlds with 5 levels and a boss each, and 5 heroes.
 
 ## Play
 
@@ -17,13 +17,16 @@ A remake of the 1984 DOS game Beast, with height. You have no weapon. You have b
 | N | Music |
 
 - **Beast (red):** squash it against anything.
-- **Big H (purple):** squash it against a solid yellow block, or drop a block on it. Two friends pushing in a line can use any block.
+- **Big H (purple):** squash it against a wall (a cliff or the edge) or a solid yellow block, or drop a block on it. Two friends pushing in a line can use any block.
 - **Egg:** squash it, or it hatches. **Hatchling (orange):** pushes blocks at you.
 - **Capital H (the boss):** make it charge into a solid block, then push any block into it while it's dizzy. It has 4 lives.
-- **Heroes:** the Scout dashes past beasts, the Smith makes a block solid for 10 seconds, the Carpenter builds a ramp or a bridge.
-- **Coins** buy more Weight, Hearts and speed. You keep them when you lose. Two beasts with one push pay double.
+- **Hopper (green):** jumps up and down cliffs, and is dizzy for a moment after it lands. **Digger (brown):** tunnels under a loose block. Moving earth shows where.
+- **The Ladder (the second boss):** only blocks that fall on it hurt it. Lure it to a cliff, and stay off the red squares.
+- **Smooth stone:** a block you push onto it slides on.
+- **Heroes:** the Scout dashes past beasts, the Smith makes a block solid for 10 seconds, the Carpenter builds a ramp or a bridge. Beat world 1 for the Climber, who climbs with a rope, and the Bell Ringer, whose bell calls the beasts.
+- **Coins** buy Weight, Hearts, speed and more. You keep them when you lose. Two beasts with one push pay double.
 - **After a hit** you can walk through beasts for 3 seconds.
-- **With friends:** one of you starts a group, the others type the 2-digit code. A friend who stands beside your grave for 3 seconds brings you back.
+- **With friends:** you walk through each other, and can push together from one square. One of you starts a group, the others type the 2-digit code. A friend who stands beside your grave for 3 seconds brings you back.
 
 ## Change the game
 

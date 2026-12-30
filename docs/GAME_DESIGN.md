@@ -1,6 +1,6 @@
 # Block the Beast: Game Design (draft 3)
 
-**[You]** marks what you specified. **[1984]** marks a rule from the original. Everything else is a suggestion that is open to change, and all numbers are starting points for tuning. World 1 is built (section 13 says what exists). Numbers in the parts that are built are the ones the game really uses.
+**[You]** marks what you specified. **[1984]** marks a rule from the original. Everything else is a suggestion that is open to change, and all numbers are starting points for tuning. Worlds 1 and 2 are built (section 13 says what exists). Numbers in the parts that are built are the ones the game really uses.
 
 ![Concept drawing](concept.jpg)
 
@@ -30,6 +30,7 @@ Beasts shaped like the letter H are after you. You have no weapon. You have bloc
 
 | Then | Now |
 |---|---|
+| The player walks in eight directions | Four, so that every push follows one key |
 | Push a row of blocks | The same, any length |
 | Hold Space to pull a block | The same |
 | Beasts walk towards you, and one touch hurts | The same |
@@ -45,7 +46,7 @@ These rules come from [Wikipedia](https://en.wikipedia.org/wiki/Beast_(video_gam
 
 ## 3. The land
 
-The world is a grid of squares. Each square has a height from 0 to 3, and everything moves from square to square, as in 1984. That keeps pushing exact.
+The world is a grid of squares. Each square has a height from 0 to 3 (3 since world 2), and everything moves from square to square, as in 1984. That keeps pushing exact.
 
 | Piece | What it does |
 |---|---|
@@ -54,7 +55,8 @@ The world is a grid of squares. Each square has a height from 0 to 3, and everyt
 | **Cliff** | You can jump down one level, but not climb up |
 | **Ramp** | Joins two levels. Heroes and beasts can also step on and off at the sides **[You]**, blocks can't. One block at a time can go up. A block pushed down slides until it hits something |
 | **Bridge** | You can walk over it and under it |
-| **Gap** | A block that falls in fills it, and becomes ground to walk on |
+| **Smooth stone** (the Quarry) | A block pushed onto it slides on until it hits something or the stone ends |
+| **Gap** (world 3) | A block that falls in fills it, and becomes ground to walk on |
 | **Lift** (world 3) | Goes up and down with whatever stands on it |
 | **Cracked floor** (world 4) | Falls after the second time something heavy crosses it |
 
@@ -65,7 +67,7 @@ The world is a grid of squares. Each square has a height from 0 to 3, and everyt
 - **On top of each other:** a block with another one on top is too heavy for one player. Two friends pushing together can move it (not built yet).
 - **Into a beast with free space behind it:** the beast is pushed along. Over an edge, it falls and is dizzy for 2 seconds.
 - **Into two beasts in a line, with something behind them:** both are squashed.
-- **Into a friend:** the friend hops on top. You can never squash each other.
+- **Into a friend:** the friend hops on top. You can never squash each other. Everybody on the same square hops together.
 
 ### The view
 
@@ -82,15 +84,15 @@ This is the heart of the upgrade feel. Every beast has **toughness**, shown as d
 
 | Squash | Power |
 |---|---|
-| Against a loose block, a cliff or the edge of the board | 1 × your Weight |
-| Against a solid block | 2 × your Weight |
+| Against a loose block | 1 × your Weight |
+| Against a solid block, a cliff or the edge of the board **[You]** | 2 × your Weight |
 | A block dropped one level | 2 × your Weight |
 | A block dropped two or three levels | 4 × your Weight |
-| Two friends in a line, both pushing the same way | Add both Weights together |
+| Two friends in a line or on one square, both pushing the same way | Add both Weights together |
 
 Power at or above its toughness beats the beast. Less, and it survives. Squashes don't add up.
 
-**Weight** starts at 1 and can be upgraded to 3. With Weight 1, a Big H (toughness 2) needs a solid block, exactly as in 1984. With Weight 2, any block will do. That is how a level that beat you becomes one you can handle, without a health bar.
+**Weight** starts at 1 and can be upgraded to 3. With Weight 1, a Big H (toughness 2) needs something that can't move: a solid block, a cliff or the edge. With Weight 2, any block will do. That is how a level that beat you becomes one you can handle, without a health bar.
 
 | World | Beast | Hatchling | Big H |
 |---|---|---|---|
@@ -121,7 +123,7 @@ Everybody pushes and pulls the same way. Each hero has one **button skill** with
 | **Mason** | **New Block:** puts a loose block in front of you | Pulls two blocks at once | Beat world 2 |
 | **Firework Maker** | **Rocket:** pushes a row from far away, as hard as you do | Explosive blocks don't hurt you | Beat world 3 |
 
-*Built: Scout (ready again after 6 s), Smith (12 s) and Carpenter (14 s).* Friends may choose the same hero for now, because three heroes are too few for a big group. When there are at least five, it becomes one of each per group.
+*Built: Scout (ready again after 6 s), Smith (12 s), Carpenter (14 s), Climber (8 s) and Bell Ringer (14 s).* The last two open when you beat 1-5. Friends may choose the same hero, because not everybody has all five yet.
 
 **Good together:** the Bell Ringer calls a crowd under a bridge and the Mason drops a block on it. The Smith makes an anvil for the Scout. The Carpenter lays a ramp and everybody sends blocks down it.
 
@@ -132,7 +134,7 @@ Two thirds of the beasts on a board are common ones. Special beasts each change 
 | Beast | From | Old or new | What it does | Weak spot |
 |---|---|---|---|---|
 | **Beast** | 1-1 | 1984 | Walks towards you. Uses ramps and bridges | Any squash |
-| **Big H** | 1-2 | 1984, rage is new | Slow and tough. Becomes enraged | Solid blocks and drops |
+| **Big H** | 1-2 | 1984, rage is new | Slow and tough. Becomes enraged | Solid blocks, cliffs, the edge and drops |
 | **Egg** | 1-3 | 1984 | Hatches after 25 s. Can be pushed, or squashed | Be quick |
 | **Hatchling** | 1-3 | 1984 | Pushes blocks, and squashes heroes and other beasts with them | It beats its own friends |
 | **Hopper** | 2-1 | New | Jumps up and down one level | Dizzy for a moment after each landing |
@@ -160,6 +162,8 @@ A boss needs 3 to 5 good squashes instead of one.
 
 **Capital H as built:** it has 4 lives (5 to 8 in a group), and only a dizzy Capital H can be hurt. It charges in straight lines, smashes loose blocks and runs over its own friends. A solid block, a cliff or the edge of the board stops it and makes it dizzy for 4 seconds. Then any block pushed into it takes 1 life for each point of power, so Weight, solid blocks and drops shorten the fight. After every good squash it calls 2 more beasts and is enraged again. It never leaves the ground.
 
+**The Ladder as built:** a tower with 5 lives, one H for each (7, 8, 9 and 10 in a group). Only blocks that fall on it hurt it, so lure it to the foot of a cliff. It leans for 1 second, with red squares on the ground where it is going to fall, then falls on as many squares as it has H's left. A solid block stops the fall. Afterwards it lies dizzy for 2.5 seconds: time to get a block over it.
+
 ## 7. The worlds
 
 | World | New in the land | Feels like |
@@ -172,11 +176,13 @@ A boss needs 3 to 5 good squashes instead of one.
 
 **World 1 as built:** 1-1 The Old Field (3 beasts, starts flat, then rises), 1-2 The Hills (Big H), 1-3 The Nest (eggs and hatchlings), 1-4 The Bridge, 1-5 Capital H.
 
+**World 2 as built:** 2-1 The Stone Steps (Hoppers, land up to 3 high), 2-2 The Slide (smooth stone), 2-3 The Dig Site (Diggers), 2-4 The Great Pit (36 × 22 squares, the first level larger than the screen), 2-5 The Ladder.
+
 Each level has a hand-made layout of cliffs, ramps and bridges. Loose blocks and beasts are placed anew each time, so you learn the land but can't learn a level by heart. After placing them, the game checks that every beast can be reached.
 
 ### Big and dark levels [You]
 
-For later, not in the first build.
+Big levels are built (2-4, and every level in a group of two or more). Dark levels come with world 4.
 
 - **Big levels** are larger than the screen. The screen follows you, and you explore to find all the beasts.
 - **Dark levels:** you only see a small circle around you. Lamps stand around the level. Walk up to one to light it, and that part of the level stays bright.
@@ -214,7 +220,7 @@ Each level of an upgrade costs 1×, 2×, 4×, 7×, then 12× the base price, as 
 | **Second Wind** | 30 | 3 | Get up again by yourself, once per level and upgrade |
 | **Hero mastery**, one each | 30 | 3 | A better button skill |
 
-*Built: Weight, Hearts and Quick Feet.* The store is open from the start.
+*Built: Weight, Hearts, Quick Feet, Quick Hands, Aftershock (0.4 s for each level) and Thick Skin (0.7 s for each level).* The store is open from the start.
 
 **Thick Skin** used to make you safe for longer, but 3 seconds are now free for everybody. So it became: a hit makes nearby beasts dizzy.
 
@@ -242,15 +248,16 @@ Rooms work as in the other two games: **Start a group** gives a 2-digit code, fr
 
 ### What grows with the group
 
-| Players | Beasts | Board, in squares | On the board at once |
-|---|---|---|---|
-| 1 | 100% | 24 × 15 | 8 |
-| 2 | 160% | 28 × 18 | 12 |
-| 3 | 215% | 32 × 20 | 16 |
-| 4 | 265% | 36 × 22 | 20 |
-| 5 | 310% | 40 × 24 | 24 |
+| Players | Beasts | Board, in squares |
+|---|---|---|
+| 1 | 100% | 24 × 15 |
+| 2 | 145% | 28 × 18 |
+| 3 | 185% | 32 × 20 |
+| 4 | 220% | 36 × 22 |
+| 5 | 250% | 40 × 24 |
 
-- **Built so far:** the number of beasts grows as in the table, on the same 24 × 15 board, and all beasts are there from the start. Level 1-1 is the exception **[You]**: always 3 beasts, also for a group, so new players can get the hang of the game. The bigger boards come together with the following screen.
+- **All beasts are there from the start.** The first numbers were higher (215% for three players), but that was too crowded **[You]**. A level can take off more with `extra`: on 1-2 three players now meet 9 beasts, not 15.
+- **Level 1-1 is the exception [You]:** always 3 beasts on the small board, also for a group, so new players can get the hang of the game.
 - **The board grows with the group.** Five heroes on a small board would run out of blocks and get in each other's way. The middle of the level stays the same, and more land is opened around it.
 - **Blocks grow with the board:** about 1 square in 4 has a loose block.
 - **Toughness doesn't grow.** Otherwise Weight would lose its meaning in a group.
@@ -262,6 +269,13 @@ Rooms work as in the other two games: **Start a group** gives a 2-digit code, fr
 - **What you bought never makes the level harder** for your friends. Only the number of players counts.
 - **Juniors get help** (not built yet)**:** somebody with far fewer upgrades than the strongest friend gets 2 more hearts, and pushes at the group's middle Weight, rounded down. So a new player can really take part.
 - A win counts for everybody there. A level opens for you as soon as you have won the one before it.
+
+### Friends don't block each other [You]
+
+- Friends walk through each other and can share a square. They are drawn side by side, with their names on top of each other.
+- A push from a shared square counts the Weight of everybody there who pushes the same way.
+- A beast that reaches a shared square hurts one friend at a time.
+- You can't pull a block onto a square where a friend still stands.
 
 ### Falling and getting up
 
@@ -287,7 +301,7 @@ Hold a key and you keep walking. A key pressed just before the end of a step cou
 - **No gore:** a squashed beast goes flat like paper, turns into a loose letter "H" and flutters away.
 - **Big squashes** shake the screen a little, and a triple one stamps "HHH!" across it.
 - **Sound:** made in the browser without sound files, as in the other games. The first level begins with the PC speaker beeps of 1984, and the band joins in when the cliff rises.
-- **Music (built):** our own fast chip tunes in the spirit of Super Hexagon, with the pulse waves, racing chords and noise drums of an old handheld, plus a deep kick and an echo from side to side. Four tunes: menu, field (1-1, 1-3), hills (1-2, 1-4) and boss (1-5). Every try starts at another strong part. An enraged beast adds hats and higher notes, the last beast makes it 6% faster, and a hit or a pause makes it sound as if it came from another room. New worlds get their own tune in `SONGS`.
+- **Music (built):** our own fast chip tunes in the spirit of Super Hexagon, with the pulse waves, racing chords and noise drums of an old handheld, plus a deep kick and an echo from side to side. Five tunes: menu, field (1-1, 1-3, 2-2), hills (1-2, 1-4, 2-4), quarry (2-1, 2-3) and boss (1-5, 2-5). Every try starts at another strong part. An enraged beast adds hats and higher notes, the last beast makes it 6% faster, and a hit or a pause makes it sound as if it came from another room. New worlds get their own tune in `SONGS`.
 
 ## 12. Technology
 
@@ -314,10 +328,10 @@ The tests play five devices over a pretend line that is slow and loses messages,
 
 1. **One board:** push, pull, Beast, Big H, squash. *Built, together with step 2.* Is it fun already?
 2. **Height:** cliffs, ramps, drops, bridges, and the view from the concept drawing. *Built: `index.html`.*
-3. **Five players on one board,** with pushes in order. *Built.* The bigger boards for groups and the following screen come later.
+3. **Five players on one board,** with pushes in order. *Built, with bigger boards for groups and a screen that follows you.*
 4. **World 1:** 5 levels, 3 heroes, rage, eggs and Capital H. *Built.*
-5. **Coins, the store and the bot.** *Built, with three upgrades.* World 1 still needs tuning by real players. The bot won 9, 3, 5, 1 and 3 rounds in levels 1 to 5 without upgrades (of 16, in level 5 of 9), and 15, 12, 11, 11 and 8 with 1 more Weight, 3 more Hearts and 3 Quick Feet.
-6. **Worlds 2 to 5,** one at a time, with their beasts, heroes and boss. The following screen and the first big level come with world 2, dark levels with world 4.
+5. **Coins, the store and the bot.** *Built, with six upgrades.* World 1 still needs tuning by real players. The bot won 9, 3, 5, 1 and 3 rounds in levels 1 to 5 without upgrades (of 16, in level 5 of 9), and 15, 12, 11, 11 and 8 with 1 more Weight, 3 more Hearts and 3 Quick Feet. That was before cliffs and the edge counted as solid, so it's easier now: with those upgrades the bot won all 16 rounds of 1-5.
+6. **Worlds 2 to 5,** one at a time, with their beasts, heroes and boss. *World 2 is built,* with the first big level. It isn't tuned yet and is too easy in places: with 1 more Weight, 3 more Hearts and 3 Quick Feet the bot won 12, 14, 10 and 11 of 16 rounds on 2-1 to 2-4. On 2-5 it nearly always ran out of its 4 minutes. To try next: quicker beasts (a level's `quick` at 0.6, which no level uses yet) brought 2-1 and 2-3 down to 7 wins, and on 2-2 it took 4 Hoppers and 4 Big H's as well to get to 6. Dark levels come with world 4.
 7. **Music.** *Built.* Touch controls and publishing are *built*: the game is at https://rappscott1.github.io/beast-dos-remake/.
 
 After step 5 there is a complete small game to play with friends. That is the moment to decide what to change.
