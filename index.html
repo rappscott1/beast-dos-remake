@@ -853,7 +853,7 @@ function drawCamp() { // choose a level and a hero, and spend your coins
     write(STORETEXT[k][0], x - 172, 498, 24, { bold: true, align: "left" }); write(STORETEXT[k][1], x - 172, 528, 15, { align: "left" }); for (let j = 0; j < s.most; j++) ring(x - 164 + j * 24, 560, 7.5, { fill: j < have ? GOLD : PAPER, w: 2, seed: 830 + j });
     if (cost === null) write("Full", x + 130, 536, 21, { bold: true, col: SOFT }); else { g.globalAlpha = can ? 1 : 0.5; coin(x + 96, 526, cost); g.globalAlpha = 1; write(can ? "Buy" : `${cost - save.coins} more`, x + 130, 566, 16, { bold: can, col: can ? "#4d8a3a" : SOFT }); }
   });
-  write(net ? "It counts from the next round on" : "You keep your coins when you lose. Two beasts with one push pay double!", mid, 632, 17, { col: SOFT });
+  drawUpdate(1090, 700, 320); write(net ? "It counts from the next round on" : "You keep your coins when you lose. Two beasts with one push pay double!", mid, 632, 17, { col: SOFT });
 }
 function panel(title, sub, main, go) {
   g.fillStyle = "rgba(239,230,210,.72)"; g.fillRect(0, 0, VW, VH); box(VW / 2 - 290, 225, 580, 300, { seed: 710 });
@@ -867,7 +867,8 @@ function draw() {
     ["hatch", "beast", "big", "capital"].forEach((kind, i) => { g.save(); g.translate([640, 730, 840, 1010][i], 400 + Math.sin(time * 5 + i) * 3); g.scale(1.9, 1.9); drawH(LOOK[kind]); g.restore(); });
     g.save(); g.translate(330, 400); g.scale(1.9, 1.9); drawHero({ leg: Math.floor(time * 6) % 2 ? 1 : -1, dir: 1 }); g.restore(); g.save(); g.translate(450, 341); g.scale(1.9, 1.9); cube("#8fbf6a", "#6f9c4f", 90); g.restore();
     button("PLAY", VW / 2 - 190, 500, 300, 84, () => goCamp("title"), 36); button("WITH FRIENDS", VW / 2 + 190, 500, 340, 84, () => { state = "group"; groupMsg = ""; typed = ""; }, 32); write(touch ? "Left thumb: walk and push     PULL: pull the block behind you     Yellow button: your skill" : "WASD or arrows: walk and push     Hold Space: pull a block     E: your skill", VW / 2, 600, 20);
-    write("P: pause     R: start the round again     M: sound     N: music", VW / 2, 636, 17, { col: SOFT }); write(`Version ${RELEASE}`, VW - 70, VH - 24, 15, { col: SOFT }); musicButton(110, VH - 44); return;
+    write("P: pause     R: start the round again     M: sound     N: music", VW / 2, 636, 17, { col: SOFT }); musicButton(110, VH - 44);
+    if (fresh.newer) drawUpdate(VW / 2, 62); else { button(fresh.busy ? "..." : "REFRESH", VW - 84, 40, 136, 46, () => refresh(), 18); write(`Version ${RELEASE}`, VW - 164, 46, 15, { col: SOFT, align: "right" }); if (fresh.sayT > 0) write(fresh.say, VW / 2, 90, 21, { bold: true, col: RED }); } return;
   }
   drawTop();
   if (hint && state === "play") { g.font = `19px ${FONT}`; const w = g.measureText(hint.text).width + 44; box(VW / 2 - w / 2, 706, w, 42, { seed: 720, w: 2.6 }); write(hint.text, VW / 2, 734, 19); }
@@ -877,18 +878,40 @@ function draw() {
   if (state === "end" && ready <= 0) {
     const paid = `+${banked + bonus} coins`, more = G.round < LEVELS.length, store = () => { if (!guest() && G.over === "won" && more) level = G.round + 1; goCamp(net ? "end" : "title"); };
     if (G.over === "won") panel(more ? "All squashed!" : "The Green Field is safe!", `${code(G.round)} in ${clock(G.t)}     ${paid}`, guest() ? "The host starts the next level" : more ? "NEXT LEVEL" : "PLAY IT AGAIN", guest() ? null : () => again(more ? G.round + 1 : G.round)); else panel(net ? "They got you all!" : "They got you!", `${G.total - G.beasts.length} of ${G.total} beasts squashed     ${paid}`, guest() ? "The host starts it again" : "TRY AGAIN", guest() ? null : () => again(G.round));
-    button("HERO AND STORE", VW / 2 - (net ? 100 : 0), 566, 250, 54, store, 20); if (net) button("LEAVE", VW / 2 + 130, 566, 170, 54, () => leaveGroup(), 20);
+    button("HERO AND STORE", VW / 2 - (net ? 100 : 0), 566, 250, 54, store, 20); if (net) button("LEAVE", VW / 2 + 130, 566, 170, 54, () => leaveGroup(), 20); drawUpdate(VW / 2, 160);
   }
   if (net && net.menu && state === "play") drawGroupMenu();
 }
 
 const again = round => net ? hostRound(round) : begin(round);
 
+/* ---- 2i2. NEW RELEASES: the page asks the website if there is a newer one, and never interrupts a round (the same way as in Survival) ---- */
+const RELEASE = 5; // tools/publish.js raises this by itself: don't change it by hand
+const fresh = { newer: 0, busy: false, say: "", sayT: 0, wait: 0, touched: -1e9 }; // newer = the release we could update to, wait = seconds until the next look
+const note = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* private window */ } } };
+async function lookForNew() { // "no-cache" = always ask the website. If nothing changed it answers with a few bytes; if it did, the new page is stored, ready for the reload
+  const stop = new AbortController(), slow = setTimeout(() => stop.abort(), 12000);
+  try {
+    const a = await fetch(location.href.split("#")[0], { cache: "no-cache", signal: stop.signal }); if (!a.ok) return false;
+    const m = /^const RELEASE = (\d+);/m.exec(await a.text()); if (!m) return false; fresh.newer = +m[1] > RELEASE ? +m[1] : 0; return true;
+  } catch { return false; } finally { clearTimeout(slow); }
+}
+function reload(then) { if (then !== undefined) note.set("beastThen", then); keep(); location.reload(); } // then = what to do after it: a group's code to join, or "group" for the group screen
+async function refresh(then) { // the button. Without internet it stays on this page, because a reload would leave you with an empty one
+  if (fresh.busy) return; fresh.busy = true; const ok = await lookForNew(); fresh.busy = false; if (ok) return reload(then); fresh.say = "Couldn't reach the website. Check the Wi-Fi"; fresh.sayT = 5; groupMsg = fresh.say;
+}
+async function freshTick(dt) {
+  fresh.sayT -= dt; fresh.wait -= dt; if (MANY || fresh.wait > 0 || fresh.busy || state === "play" || state === "pause" || net) return; fresh.wait = 300; await lookForNew();
+  if (fresh.newer && state === "title" && !net && performance.now() - fresh.touched > 3000 && note.get("beastTried") !== String(fresh.newer)) { note.set("beastTried", String(fresh.newer)); reload(); } // nobody is busy: update by itself, once
+}
+for (const n of ["pointerdown", "touchstart", "keydown"]) addEventListener(n, () => { fresh.touched = performance.now(); }, { capture: true, passive: true });
+for (const n of ["visibilitychange", "pageshow", "online"]) (n === "visibilitychange" ? document : window).addEventListener(n, () => { if (!document.hidden) fresh.wait = 0; }); // back from another app
+function drawUpdate(x, y, w = 420) { if (!fresh.newer || net) return; button(fresh.busy ? "UPDATING..." : w < 400 ? "NEW VERSION! UPDATE" : "NEW VERSION! TAP TO UPDATE", x, y, w, 54, () => refresh(), 21, GOLD); if (fresh.sayT > 0) write(fresh.say, x, y - 38, 16, { col: RED }); }
+
 /* ---- 2j. PLAYING TOGETHER: up to 5 devices, no server of our own (the same way as in the other two games).
    One device is the host. A free service (PeerJS) introduces the devices with a 2-digit code, then they talk directly.
    What they tell each other about the game is made and read by the rules (1h).
    There are two lines to each friend: "link" for things that must arrive, "fast" for the game itself, where only the newest counts. ---- */
-const RELEASE = 4; // tools/publish.js raises this by itself: don't change it by hand
 const GROUP_VER = 2; // raise this when the messages change, so old pages don't join new ones
 const ROOM = "beast-remake-room-", TICK = 1 / 20, PLACES = 5;
 let net = null, groupMsg = "", typed = "", netTry = 0; // net = the group you're in, or null. netTry goes up when you give up on connecting, so late answers are ignored
@@ -935,13 +958,17 @@ function joinGroup(code, left = 6) {
     f.on("data", m => { if (mine !== netTry || !net || net.fast !== f || !(m instanceof ArrayBuffer)) return; net.quiet = 0; if (net.phase === "play" && G.guess) try { Rules.hear(G, net.run, new Uint8Array(m)); } catch (e) { console.error(e); } });
     c.on("data", m => {
       if (mine !== netTry || !net || !m || typeof m !== "object") return; net.quiet = 0;
-      if (m.t === "no") { done = true; clearTimeout(slow); return leaveGroup({ full: "That group is full", out: "The host took you out of the group", old: "One of you has an older version. Reload the page on both devices" }[m.why] || "You can't join that group"); }
+      if (m.t === "no") { done = true; clearTimeout(slow); if (m.why === "old") return otherVersion(+m.v || 0, code); return leaveGroup({ full: "That group is full", out: "The host took you out of the group" }[m.why] || "You can't join that group"); }
       if (m.t === "yes") { done = true; clearTimeout(slow); net.link = c; net.fast = f; net.lost = false; net.me = m.me; net.phase = "lobby"; return; }
       if (net.link === c) try { fromHost(m); } catch (e) { console.error(e); }
     });
     const closed = () => { if (mine !== netTry || !net) return; if (net.link !== c) return fail(); if (net.lost) return; if (net.phase !== "play") return leaveGroup("The group was closed"); net.lost = true; joinGroup(net.code, 10); }; // try to get back in
     c.on("close", closed); f.on("close", closed);
   });
+}
+async function otherVersion(v, code) { // the host's page talks differently: is it ours that's old, or theirs?
+  if (v < GROUP_VER) return leaveGroup("The host has an older version. The host should tap REFRESH on the first screen"); leaveGroup("Getting the new version...");
+  const mine = netTry; await lookForNew(); if (mine !== netTry || net || state !== "group") return; if (fresh.newer && note.get("beastTried") !== "join" + fresh.newer) { note.set("beastTried", "join" + fresh.newer); reload(code); } else groupMsg = "Your version is too old. Go back and tap REFRESH, then try again";
 }
 
 // ---- the host
@@ -954,7 +981,7 @@ function greet(c) { // somebody wants to join
   c.on("data", m => {
     if (!net || !m || typeof m !== "object") return;
     if (m.t === "hi" && !q) {
-      const key = String(m.key || "").slice(0, 40), no = why => { post(c, { t: "no", why }); later(0.4, () => c.close()); };
+      const key = String(m.key || "").slice(0, 40), no = why => { post(c, { t: "no", why, v: GROUP_VER }); later(0.4, () => c.close()); };
       if (m.v !== GROUP_VER) return no("old"); if (!key || net.banned.includes(key)) return no("out");
       let i = net.players.findIndex((o, k) => k && o && o.key === key); const was = i > 0 ? net.players[i] : null; // coming back? Same colour and hearts as before
       if (was && was.on) { was.on = false; keepHero(was); try { was.link.close(); } catch { /* gone */ } }
@@ -1015,7 +1042,7 @@ function drawGroup() {
   if (!net) { // start or join
     const a = 330, b = 910, ok = typed.length === 2, join = () => { if (ok) joinGroup(typed); else groupMsg = "Type the 2 numbers first"; };
     write("PLAY WITH FRIENDS", mid, 84, 46, { bold: true }); if (ok) button("JOIN", b, 555, 260, 70, join, 30, GOLD);
-    write("One of you starts a group", a, 180, 26, { bold: true }); write("and tells the others the code.", a, 214, 20); button("START A GROUP", a, 310, 340, 88, () => startGroup(), 30);
+    write("One of you starts a group", a, 180, 26, { bold: true }); write("and tells the others the code.", a, 214, 20); button("START A GROUP", a, 310, 340, 88, () => { if (fresh.newer) refresh("group"); else startGroup(); }, 30);
     for (let i = 0; i < 5; i++) { g.save(); g.translate(a + (i - 2) * 82, 500); g.scale(1.7, 1.7); drawHero({ leg: Math.floor(time * 5 + i) % 2 ? 1 : -1, dir: i < 3 ? 1 : 2, slot: i, kind: Object.keys(HEROES)[i % 3] }); g.restore(); } write("Up to 5 players, each on their own device", a, 556, 19, { col: SOFT });
     pencil([[mid - 20, 150], [mid - 16, 590]], { col: SOFT, w: 2, seed: 750 });
     write("Everybody else types the code", b, 180, 26, { bold: true }); write("You can join in the middle of a round", b, 214, 19, { col: SOFT });
@@ -1044,7 +1071,7 @@ function groupHud() { // your friends' hearts, and what's going on
 /* ---- 2k. THE CLOCK ---- */
 const STEP = 1 / 60; let last = performance.now(), extra = 0;
 function tick(dt) {
-  time += dt; if (ready > 0) ready -= dt; if (net) groupTick(dt);
+  time += dt; freshTick(dt); if (ready > 0) ready -= dt; if (net) groupTick(dt);
   if (state === "play" && !hostAway()) {
     const h = held.length ? KEYS[held[held.length - 1]] : null, was = G.tried, used = G.skills;
     (G.guess ? Rules.follow : Rules.step)(G, { dir: tapped || (stick && stick.dir) || h, pull: space || pullFinger !== null, skill: ask > 0 }, dt); if (G.tried !== was) tapped = null; ask = G.skills !== used ? 0 : ask - dt;
@@ -1056,6 +1083,7 @@ function tick(dt) {
 function run(now) { extra = Math.min(0.1, extra + (now - last) / 1000); last = now; while (extra >= STEP) { tick(STEP); extra -= STEP; } }
 function frame(now) { run(now); draw(); requestAnimationFrame(frame); }
 try { new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 33)"]))).onmessage = () => { if (net && performance.now() - last > 60) run(performance.now()); }; } catch { /* then it waits */ } // the browser stops drawing a hidden page, but friends must not have to wait for it
+{ const then = note.get("beastThen"); note.set("beastThen", null); if (then) { state = "group"; if (/^\d\d$/.test(then)) joinGroup(then); } } // we just updated: go on where we were
 requestAnimationFrame(frame);
 </script>
 </body>
