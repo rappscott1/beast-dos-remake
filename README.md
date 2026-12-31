@@ -30,7 +30,7 @@ A remake of the 1984 DOS game Beast, with height. You have no weapon. You have b
 - **Heroes:** the Scout dashes past beasts, the Smith makes a block solid for 10 seconds, the Carpenter builds a ramp or a bridge. Beat world 1 for the Climber, who climbs with a rope, and the Bell Ringer, whose bell calls the beasts. Beat world 2 for the Mason, who makes new blocks.
 - **Coins** buy Weight, Hearts, speed and more. You keep them when you lose. Two beasts with one push pay double.
 - **After a hit** you can walk through beasts for 3 seconds.
-- **With friends:** you walk through each other, and can push together from one square. One of you starts a group, the others type the 2-digit code. A friend who stands beside your grave for 3 seconds brings you back.
+- **With friends:** you walk through each other, and can push together from one square. One of you starts a group, the others type the 2-digit code. Out of hearts? After 5 seconds you're a ghost who flies through everything. Fly to a friend to come back with 2 hearts.
 
 ## Change the game
 

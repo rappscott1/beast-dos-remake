@@ -230,9 +230,12 @@ Each level of an upgrade costs 1×, 2×, 4×, 7×, then 12× the base price, as 
 | **Thick Skin** | 15 | 3 | A hit makes nearby beasts dizzy, for longer each time |
 | **Greed** | 15 | 5 | +6% coins |
 | **Second Wind** | 30 | 3 | Get up again by yourself, once per level and upgrade |
+| **Fresh Start** | 8 | 3 | Come back with 1 more heart (you start with 2) |
+| **Restless** | 6 | 5 | You're a ghost 0.7 s sooner (you start with 5 s) |
+| **Boo!** | 10 | 3 | Beasts near you are dizzy when you come back, 1 s for each level |
 | **Hero mastery**, one each | 30 | 3 | A better button skill |
 
-*Built: Weight, Hearts, Quick Feet, Quick Hands, Aftershock (0.4 s for each level) Thick Skin (0.7 s for each level), Strong Arms, Greed and Second Wind.* The store is open from the start.
+*Built: Weight, Hearts, Quick Feet, Quick Hands, Aftershock (0.4 s for each level) Thick Skin (0.7 s for each level), Strong Arms, Greed, Second Wind, Fresh Start, Restless and Boo!.* Fresh Start and Boo! also count for Second Wind, so they help when you play alone. The store is open from the start.
 
 **Thick Skin** used to make you safe for longer, but 3 seconds are now free for everybody. So it became: a hit makes nearby beasts dizzy.
 
@@ -292,8 +295,10 @@ Rooms work as in the other two games: **Start a group** gives a 2-digit code, fr
 ### Falling and getting up
 
 - After a hit you can't be hurt for 3 seconds and walk straight through beasts, so two of them can't pin you down **[You]**.
-- Out of hearts? You're a grave. A friend who stands beside it for 3 seconds brings you back with 1 heart.
-- When everybody is down, the round is over. Alone, you have no grave: out of hearts means over, unless you have Second Wind.
+- Out of hearts? You're a grave for 5 seconds, and then a ghost **[You]**. You steer it yourself, and it flies through everything: blocks, beasts, cliffs and water. Beasts don't notice it, and it can't push.
+- A ghost beside a friend, at any height, comes back at once on the friend's square, with 2 hearts **[You]** and 3 seconds in which it can't be hurt. If a friend waits at your grave, you're back after the 5 seconds.
+- You never come back with more hearts than you can have.
+- When everybody is down, ghosts too, the round is over. Alone, you have no grave: out of hearts means over, unless you have Second Wind.
 - There is no pause in a group. Its button opens a small menu while the game goes on.
 
 ## 10. Controls
